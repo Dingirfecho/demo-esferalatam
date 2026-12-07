@@ -952,7 +952,7 @@ function nodesFor(a,c){
   switch(a){
    case"ficha":return[{n:"Pedido del cliente (correo / formulario)",p:1,o:sim.pedido.length+" caracteres recibidos"},{n:"LLM · extraer ficha",p:1,o:esc(f.cargo)+" · "+f.ciudad+" · "+f.y+" años · tope "+money(f.tope)+" · "+f.kw.length+" criterios"},{n:"Crear búsqueda",p:1,o:"BUS-0101 creada · pendiente de aprobación"}];
    case"aprobar":return[{n:"Aprobación del consultor",p:1,o:"perfil y rúbrica aprobados"},{n:"LLM · redactar aviso",p:1,o:"aviso confidencial de "+sim.aviso.length+" caracteres"},{n:"Guardar rúbrica",p:1,o:f.w.k+" palabras clave · "+f.w.y+" experiencia · "+f.w.c+" ciudad · "+f.w.s+" salario"}];
-   case"pubauto":return[{n:"Publicar en Computrabajo",p:1,o:"aviso publicado"},{n:"Publicar en Elempleo",p:1,o:"aviso publicado"},{n:"Publicar en Magneto",p:1,o:"aviso publicado"},{n:"Registrar enlaces y origen",p:1,o:"3 enlaces guardados"}];
+   case"pubtodo":case"pubauto":return[{n:"Publicar en Computrabajo",p:1,o:"aviso publicado"},{n:"Publicar en Elempleo",p:1,o:"aviso publicado"},{n:"Publicar en Magneto",p:1,o:"aviso publicado"},{n:"Registrar enlaces y origen",p:1,o:"3 enlaces guardados"}];
    case"publi":return[{n:"Tarea asistida · LinkedIn",p:1,o:"aviso copiado y publicado por una persona"},{n:"Registrar enlace",p:1,o:"enlace y etiqueta de origen guardados"}];
    case"llegan":return[{n:"Postulacion recibida (webhook)",o:"esperando CVs: subí archivos o cargá los de ejemplo"}];
    case"proc":{
@@ -1050,7 +1050,7 @@ sm.addEventListener("click",e=>{
     log("LLM","ficha extraída del pedido");log("ORQ","búsqueda BUS-0101 creada");sim.ph=1;
   }
   else if(a==="aprobar"){sim.aviso=genAviso(sim.f);sim.ch={c:0,l:0};sim.proc=false;sim.hired=null;sim.day=0;sim.mail=null;sim.cands=[];sim.view=null;sim.max=2;log("CONSULT","perfil y rúbrica aprobados");sim.ph=2}
-  else if(a==="pubtodo"){sim.ch.c=1;sim.ch.l=1;log("ORQ","publicado en Computrabajo, Elempleo y Magneto");log("CONSULT","LinkedIn publicado · enlace registrado");a="pubauto"}
+  else if(a==="pubtodo"){sim.ch.c=1;sim.ch.l=1;log("ORQ","publicado en Computrabajo, Elempleo y Magneto");log("CONSULT","LinkedIn publicado · enlace registrado")}
   else if(a==="pubauto"){sim.ch.c=1;log("ORQ","publicado en Computrabajo, Elempleo y Magneto")}
   else if(a==="publi"){sim.ch.l=1;log("CONSULT","LinkedIn publicado · enlace registrado")}
   else if(a==="llegan"){sim.max=Math.max(sim.max,3);log("ORQ","búsqueda abierta a postulaciones");sim.ph=3}
