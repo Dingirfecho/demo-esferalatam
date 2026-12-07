@@ -739,7 +739,7 @@ function buildCands(f){
   }).concat([{id:"j",n:"Julián Torres",sc:0,st:5,d:0,o:"Magneto",note:"Documento no válido (A12-345)",ask:"—",pts:[0,0,0,0]}]);
 }
 let sim,rec=null,simExe;
-function simReset(){sim={ph:0,day:0,ev:[],mail:null,ch:{c:0,l:0},proc:false,hired:null,pedido:"",err:"",f:null,cands:[]}}
+function simReset(){sim={ph:0,max:0,day:0,ev:[],mail:null,ch:{c:0,l:0},proc:false,hired:null,pedido:"",err:"",f:null,cands:[]}}
 function log(tag,msg){sim.ev.push('<span class="t">D'+sim.day+'</span> <span class="g">'+tag.padEnd(7," ")+'</span> '+msg)}
 function overdue(c){return c.st<4&&SLA[STG[c.st]]!==undefined&&c.d>SLA[STG[c.st]]}
 const first=n=>n.split(" ")[0];
@@ -768,7 +768,7 @@ function renderSim(){
   if(rec&&sim.ph!==0){try{rec.stop()}catch(e){}}
   const p=$("#simmain"),f=sim.f;
   let h='<div class="kicker">§ Simulador · vos sos el/la consultor/a</div><h2 class="stitle">Llevá una búsqueda de principio a fin</h2><p class="sdesc">Cada paso lo disparás vos, con el pedido que quieras. El orquestador y el LLM preparan; la persona decide. Abajo ves cómo se ejecuta cada paso, nodo por nodo.</p>';
-  h+='<div class="btnrow">'+PH.map((x,i)=>'<span class="chip '+(i<sim.ph?'ok':i===sim.ph?'k':'')+'">'+(i+1)+' · '+x+'</span>').join("")+'<button class="btn sm" data-act="reset" style="margin-left:auto">Reiniciar</button></div>';
+  h+='<div class="btnrow">'+PH.map((x,i)=>i<=sim.max?'<button class="btn sm'+(i===sim.ph?' sel':'')+'" data-act="goto" data-p="'+i+'" aria-current="'+(i===sim.ph)+'">'+(i<sim.max&&i!==sim.ph?'✓ ':'')+(i+1)+' · '+x+'</button>':'<span class="chip" style="opacity:.5">'+(i+1)+' · '+x+'</span>').join("")+'<button class="btn sm" data-act="reset" style="margin-left:auto">Reiniciar</button></div>'+(sim.ph>0?'<div class="btnrow"><button class="btn sm" data-act="back">← Volver a '+PH[sim.ph-1].toLowerCase()+'</button></div>':'')+'<p class="note" style="margin:-4px 0 12px">Tocá las etapas de arriba para ir y volver. Si cambiás algo hacia atrás, lo que sigue se recalcula.</p>';
   if(sim.ph===0){
     h+='<label class="lbl" for="ped">Pedido del cliente: escribilo o dictalo</label><textarea id="ped" rows="5" placeholder="Ej: Necesitamos un/a Gerente Comercial para Bogotá, con 5 años de experiencia en retail y equipos de ventas. Aspiración salarial máxima: $9.000.000.">'+esc(sim.pedido)+'</textarea>';
     h+='<div class="btnrow" style="margin-top:10px"><button class="btn" id="mic" data-act="mic">🎤 Dictar el pedido</button><button class="btn sm" data-act="ej1">Ejemplo 1: Gerente Comercial</button><button class="btn sm" data-act="ej2">Ejemplo 2: Director de Operaciones</button></div><p class="note" id="micst" style="min-height:18px">'+esc(sim.err)+'</p>';
@@ -849,6 +849,8 @@ $("#p-sim").addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
   const a=b.dataset.act,c=sim.cands.find(x=>x.id===b.dataset.id);
   if(a==="mic"){micToggle();return}
+  if(a==="goto"){const t=+b.dataset.p;if(t<=sim.max){sim.ph=t;renderSim()}return}
+  if(a==="back"){if(sim.ph>0){sim.ph--;renderSim()}return}
   if(a==="ej1"||a==="ej2"){sim.pedido=a==="ej1"?EJ1:EJ2;sim.err="";renderSim();return}
   if(a==="reset"){if(rec){try{rec.stop()}catch(x){}}simReset();renderSim();return}
   if(a==="kwx"){if(sim.f.kw.length>1){sim.f.kw.splice(+b.dataset.i,1);renderSim()}return}
@@ -856,15 +858,15 @@ $("#p-sim").addEventListener("click",e=>{
   if(a==="ficha"){
     if(sim.pedido.trim().length<15){sim.err="Escribí o dictá el pedido (o usá un ejemplo) antes de seguir.";renderSim();return}
     if(rec){try{rec.stop()}catch(x){}}
-    sim.f=parsePedido(sim.pedido);sim.err="";
+    sim.f=parsePedido(sim.pedido);sim.err="";sim.ch={c:0,l:0};sim.proc=false;sim.hired=null;sim.day=0;sim.mail=null;sim.cands=[];sim.max=1;
     log("LLM","ficha extraída del pedido");log("ORQ","búsqueda BUS-0101 creada");sim.ph=1;
   }
-  else if(a==="aprobar"){sim.cands=buildCands(sim.f);log("CONSULT","perfil y rúbrica aprobados");sim.ph=2}
+  else if(a==="aprobar"){sim.cands=buildCands(sim.f);sim.ch={c:0,l:0};sim.proc=false;sim.hired=null;sim.day=0;sim.mail=null;sim.max=2;log("CONSULT","perfil y rúbrica aprobados");sim.ph=2}
   else if(a==="pubauto"){sim.ch.c=1;log("ORQ","publicado en Computrabajo, Elempleo y Magneto")}
   else if(a==="publi"){sim.ch.l=1;log("CONSULT","LinkedIn publicado · enlace registrado")}
-  else if(a==="llegan"){sim.day=3;log("ORQ","6 registros recibidos de 5 vías");sim.ph=3}
+  else if(a==="llegan"){sim.day=3;sim.proc=false;sim.max=Math.max(sim.max,3);log("ORQ","6 registros recibidos de 5 vías");sim.ph=3}
   else if(a==="proc"){sim.proc=1;log("ORQ","79.456.123 y 79456123 → mismo documento · unificados");log("ORQ","A12-345 · documento con letras · descartado con motivo");log("ORQ","puntajes: "+sim.cands.filter(x=>x.sc).map(x=>x.sc).join(" / "))}
-  else if(a==="tablero"){log("ORQ","resumen enviado al consultor · 4 candidatos para revisar");sim.ph=4}
+  else if(a==="tablero"){log("ORQ","resumen enviado al consultor · 4 candidatos para revisar");sim.ph=4;sim.max=4}
   else if(a==="adv"){
     c.st++;c.d=0;
     if(c.st===1){sim.mail=mailFor("pre",c);log("CONSULT",c.n+" · Postulado → Preseleccionado · aviso enviado")}
