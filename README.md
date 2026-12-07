@@ -1,3 +1,17 @@
+# Demo interactiva · Embudo de reclutamiento · Esfera Latam
+
+**Abrir `index.html`** (o activar GitHub Pages: Settings → Pages → Branch `main` / root).
+
+- **Recorrido** (1:30 min, animado): pedido → perfil y rúbrica → publicación → captura → candidato único → puntaje → seguimiento y terna → cierre.
+- **Simulador E2E**: el consultor lleva una búsqueda de principio a fin (publicar, procesar postulaciones, preseleccionar, terna, cliente elige, vigilancia por días).
+- Pestañas: Candidato único (validador de cédula), Puntaje (en vivo), El número (horas recuperadas), Arquitectura, Hoja de ruta.
+
+Todo con datos ficticios, sin conexiones reales. URL params: `?tab=sim`, `?s=3` (escena), `?pause=1`.
+
+El flujo técnico del orquestador (prototipo) sigue en `workflows/` y la guía en `GUION.md`.
+
+---
+
 # demo-esferalatam
 
 Demo de AI-Q para **Esfera Latam** (firma de reclutamiento y gestión de talento, Bogotá). Muestra la solución **Embudo de Reclutamiento** adaptada a una búsqueda de headhunting en Colombia. Todos los datos son ficticios.

@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Demo · Embudo de reclutamiento · Esfera Latam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2EFE6;--paper2:#E8E3D4;--ink:#0A0A0A;--ink2:#4A4A4A;--ink3:#888;
+  --accent:#FF3D00;--blue:#1740E6;--mute1:#D9D3C0;--mute2:#A8A395;--ok:#1F7A4A;--warn:#E69500;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --disp:'Space Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--mono);font-size:13px;line-height:1.45;letter-spacing:.01em;
+  background-image:linear-gradient(rgba(0,0,0,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.06) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px 48px}
+.kicker{text-transform:uppercase;letter-spacing:.18em;font-size:11px;color:var(--ink2)}
+.lt{background:var(--ink);color:var(--paper);font-size:10px;text-transform:uppercase;letter-spacing:.1em;padding:2px 7px;display:inline-block}
+.acc{color:var(--accent)}
+/* header */
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:2px solid var(--ink)}
+.brand{font-family:var(--disp);font-size:22px;letter-spacing:-.03em}
+.brand b{color:var(--accent);font-weight:500}
+.strip{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:10px 0;border-bottom:2px solid var(--ink);font-size:11px;text-transform:uppercase;letter-spacing:.12em}
+.strip .m{color:var(--ink3)}
+.dot{color:var(--accent)}
+h1{font-family:var(--disp);font-weight:500;font-size:clamp(34px,5.2vw,64px);line-height:.98;letter-spacing:-.04em;margin:36px 0 12px}
+.lead{font-size:15px;color:var(--ink2);max-width:760px;line-height:1.6}
+.sim{margin:20px 0 24px;border:2px solid var(--accent);padding:10px 14px;display:flex;gap:10px;align-items:flex-start;font-size:12px}
+.sim .dot{flex:none}
+/* layout */
+.main{display:grid;grid-template-columns:260px 1fr;border:2px solid var(--ink);background:var(--paper)}
+.side{border-right:2px solid var(--ink);display:flex;flex-direction:column}
+.phead{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:2px solid var(--ink);font-size:11px;text-transform:uppercase;letter-spacing:.14em}
+.phead .r{color:var(--accent)}
+.steps{list-style:none;flex:1}
+.steps li{display:flex;gap:10px;padding:11px 14px;border-bottom:1.5px solid var(--ink);cursor:pointer;transition:background .15s ease;font-size:12px;position:relative}
+.steps li:last-child{border-bottom:0}
+.steps li:hover{background:var(--paper2)}
+.steps li .n{color:var(--ink3);flex:none;width:28px}
+.steps li.done .n{color:var(--ok)}
+.steps li.cur{background:var(--ink);color:var(--paper)}
+.steps li.cur .n{color:var(--accent)}
+.steps li .pb{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);width:0}
+.stage{display:flex;flex-direction:column;min-width:0}
+.scene{padding:24px 28px;min-height:420px;position:relative;background:var(--paper2);
+  background-image:linear-gradient(rgba(0,0,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.04) 1px,transparent 1px);background-size:20px 20px}
+.stitle{font-family:var(--disp);font-weight:500;font-size:clamp(22px,3vw,32px);letter-spacing:-.03em;line-height:1.1;margin:6px 0 8px}
+.sdesc{color:var(--ink2);font-size:13px;line-height:1.6;max-width:720px;margin-bottom:18px}
+.canvas{position:relative}
+/* reveal */
+.rv{opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease}
+.rv.on{opacity:1;transform:none}
+.cd{background:var(--paper);border:2px solid var(--ink)}
+.cd .ch{padding:7px 12px;border-bottom:2px solid var(--ink);font-size:10px;text-transform:uppercase;letter-spacing:.14em;display:flex;justify-content:space-between;gap:8px}
+.cd .ch.ac{background:var(--accent);color:var(--paper)}
+.cd .cb{padding:12px 14px}
+.row{display:flex;gap:10px;justify-content:space-between;padding:6px 0;border-bottom:1.5px solid var(--mute1);font-size:12px;align-items:center}
+.row:last-child{border-bottom:0}
+.row .k{color:var(--ink3);text-transform:uppercase;letter-spacing:.1em;font-size:10px;flex:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.chip{display:inline-block;border:1.5px solid var(--ink);padding:1px 7px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;background:var(--paper)}
+.chip.ok{border-color:var(--ok);color:var(--ok)}
+.chip.wr{border-color:var(--warn);color:#9a6400}
+.chip.ac{border-color:var(--accent);color:var(--accent)}
+.chip.bl{border-color:var(--blue);color:var(--blue)}
+.chip.k{background:var(--ink);color:var(--paper)}
+.cursor::after{content:"▌";color:var(--accent);animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.ad{white-space:pre-wrap;font-size:12px;line-height:1.6;min-height:200px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);font-weight:500;padding:6px 10px;border-bottom:2px solid var(--ink)}
+td{padding:7px 10px;border-bottom:1.5px solid var(--mute1);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.bar{height:10px;border:1.5px solid var(--ink);background:var(--paper);position:relative;min-width:80px}
+.bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .9s ease}
+.bar i.hi{background:var(--accent)}
+.rv.on .bar i{width:var(--w)}
+.thr{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--accent)}
+.btn{font:inherit;font-size:11px;text-transform:uppercase;letter-spacing:.12em;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:7px 12px;cursor:pointer;transition:all .15s ease}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.pri{background:var(--ink);color:var(--paper)}
+.btn.pri:hover{background:var(--accent);border-color:var(--accent)}
+.btn.sel{background:var(--ink);color:var(--paper)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fake{pointer-events:none}
+.stk{display:grid}
+.stk>*{grid-area:1/1;justify-self:start;align-self:center}
+.fake.press{background:var(--ink);color:var(--paper)}
+/* controls + log */
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-top:2px solid var(--ink);background:var(--paper)}
+.ctl .sp{flex:1}
+.prog{height:4px;background:var(--mute1);flex:1;min-width:80px;position:relative}
+.prog i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);width:0}
+.log{border-top:2px solid var(--ink);background:var(--ink);color:var(--paper);height:150px;overflow:auto;padding:10px 14px;font-size:11.5px;line-height:1.7}
+.log .ln{display:none;white-space:pre-wrap}
+.log .ln.on{display:block}
+.log .t{color:var(--mute2)}
+.log .g{color:var(--accent)}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;margin-top:24px;border-top:2px solid var(--ink);font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink2)}
+/* flow */
+.flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin-bottom:16px}
+.nd{border:2px solid var(--ink);background:var(--paper);padding:6px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+.nd.on{background:var(--ink);color:var(--paper)}
+.ar{width:22px;height:2px;background:var(--ink);position:relative}
+.ar::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--ink);border-right:0}
+.mail{background:var(--paper);border:2px solid var(--ink)}
+.mail .mh{padding:8px 14px;border-bottom:1.5px solid var(--ink);font-size:11px;color:var(--ink2);line-height:1.7}
+.mail .mb{padding:12px 14px;font-size:12px;line-height:1.7}
+.mail .mf{padding:8px 14px;border-top:1.5px solid var(--mute1);font-size:10px;color:var(--ink3)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--ink);background:var(--paper)}
+.kpi>div{padding:12px 14px;border-right:1.5px solid var(--ink)}
+.kpi>div:last-child{border-right:0}
+.kpi .v{font-family:var(--disp);font-size:30px;letter-spacing:-.04em;line-height:1}
+.kpi .l{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink2);margin-top:6px}
+.cl{list-style:none}
+.cl li{display:flex;gap:8px;padding:5px 0;border-bottom:1.5px solid var(--mute1);font-size:12px}
+.cl li:last-child{border-bottom:0}
+.cl .bx{width:14px;height:14px;border:1.5px solid var(--ink);flex:none;margin-top:2px;text-align:center;line-height:11px;font-size:11px;color:var(--paper)}
+.cl li.ck .bx{background:var(--ok);border-color:var(--ok)}
+@media (max-width:900px){
+  .main{grid-template-columns:1fr}
+  .side{border-right:0;border-bottom:2px solid var(--ink)}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr)}
+  .steps li{border-bottom:1.5px solid var(--ink);border-right:1.5px solid var(--ink);flex-direction:column;gap:2px;padding:8px}
+  .steps li .tx{display:none}
+  .steps li.cur .tx{display:none}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .kpi{grid-template-columns:1fr 1fr}
+  .kpi>div{border-bottom:1.5px solid var(--ink)}
+  .wrap{padding:0 16px 32px}
+  .scene{padding:18px 14px}
+  table{font-size:11px}
+  td,th{padding:6px 5px}
+  .hm{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---- navegación por secciones ---- */
+.tabs{display:flex;border:2px solid var(--ink);border-bottom:0;margin-top:8px;overflow-x:auto;background:var(--paper)}
+.tabs button{font:inherit;font-size:11px;text-transform:uppercase;letter-spacing:.12em;border:0;border-right:1.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:12px 14px;cursor:pointer;white-space:nowrap;transition:background .15s ease;flex:1}
+.tabs button:last-child{border-right:0}
+.tabs button:hover{background:var(--paper2)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.tabs button small{color:var(--ink3);margin-left:6px;font-size:10px;letter-spacing:.04em}
+.tabs button[aria-selected=true] small{color:var(--accent)}
+.tabp{display:none}.tabp.on{display:block}
+.pane{border:2px solid var(--ink);background:var(--paper2);padding:24px 28px;min-height:480px;
+  background-image:linear-gradient(rgba(0,0,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.04) 1px,transparent 1px);background-size:20px 20px}
+.sub{font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:var(--ink2);margin:22px 0 10px;display:flex;gap:10px;align-items:center}
+.sub::after{content:"";flex:1;height:1.5px;background:var(--ink)}
+.note{font-size:12px;color:var(--ink2);line-height:1.6}
+.note b{color:var(--ink)}
+pre.code{background:var(--ink);color:var(--paper);padding:12px 14px;font-size:11.5px;line-height:1.65;overflow:auto;border:2px solid var(--ink);font-family:var(--mono)}
+.code .k{color:var(--accent)}.code .s{color:#9fd3b0}.code .c{color:var(--mute2)}
+.btn.sm{padding:5px 9px;font-size:10px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.lbl{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink2);margin-bottom:4px}
+input[type=text],select{font:inherit;font-size:13px;border:2px solid var(--ink);background:var(--paper);padding:7px 10px;color:var(--ink);border-radius:0;width:100%}
+input[type=text]:focus,select:focus{border-color:var(--accent);outline:none}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.tag-ac{color:var(--accent)}
+/* arquitectura */
+.ngrid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:2px solid var(--ink);background:var(--paper)}
+.ncol{border-right:1.5px solid var(--ink);display:flex;flex-direction:column}
+.ncol:last-child{border-right:0}
+.ncol>.nh{font-size:10px;text-transform:uppercase;letter-spacing:.14em;padding:7px 10px;border-bottom:2px solid var(--ink);background:var(--paper2);color:var(--ink2)}
+.node{font:inherit;text-align:left;border:0;border-bottom:1.5px solid var(--mute1);background:var(--paper);color:var(--ink);padding:10px;cursor:pointer;transition:background .15s ease;flex:1;min-height:62px}
+.node:last-child{border-bottom:0}
+.node:hover{background:var(--paper2)}
+.node b{display:block;font-size:12px;font-weight:600}
+.node span{font-size:11px;color:var(--ink2)}
+.node.hl{background:var(--ink);color:var(--paper)}
+.node.hl span{color:var(--mute2)}
+.node.sel{box-shadow:inset 0 0 0 3px var(--accent)}
+.steplist{counter-reset:st;list-style:none}
+.steplist li{counter-increment:st;display:flex;gap:10px;padding:7px 0;border-bottom:1.5px solid var(--mute1);font-size:12px;line-height:1.55}
+.steplist li:last-child{border-bottom:0}
+.steplist li::before{content:counter(st,decimal-leading-zero);color:var(--accent);flex:none;width:22px}
+/* funnel */
+.kan{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));border:2px solid var(--ink);background:var(--paper);overflow-x:auto}
+.kcol{border-right:1.5px solid var(--ink);min-height:150px}
+.kcol:last-child{border-right:0}
+.kcol .kh{gap:6px;align-items:flex-start;font-size:10px;text-transform:uppercase;letter-spacing:.1em;padding:7px 8px;border-bottom:2px solid var(--ink);background:var(--paper2);display:flex;justify-content:space-between}
+.kcard{margin:8px;border:1.5px solid var(--ink);background:var(--paper);padding:6px 8px;font-size:12px;animation:pop .35s ease}
+.kcard small{display:block;color:var(--ink3);font-size:10px;letter-spacing:.06em}
+.kcard.od{border-color:var(--accent);background:#fff1ea}
+.kcard.od small{color:var(--accent)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.mets{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--ink);background:var(--paper);margin-bottom:14px}
+.mets>div{padding:10px 14px;border-right:1.5px solid var(--ink)}
+.mets>div:last-child{border-right:0}
+.mets .v{font-family:var(--disp);font-size:28px;letter-spacing:-.04em;line-height:1}
+.mets .l{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink2);margin-top:5px}
+.dayb{font-family:var(--disp);font-size:44px;letter-spacing:-.04em;line-height:1;margin-right:10px}
+.tw{overflow-x:auto;background:var(--paper);border:2px solid var(--ink)}
+.tw table{min-width:560px}
+.evl{background:var(--ink);color:var(--paper);font-size:11.5px;line-height:1.7;padding:10px 14px;height:150px;overflow:auto;border:2px solid var(--ink)}
+.evl .g{color:var(--accent)}.evl .t{color:var(--mute2)}
+/* acordeón */
+details.ac{border:2px solid var(--ink);background:var(--paper);margin-bottom:8px}
+details.ac summary{cursor:pointer;padding:10px 14px;font-size:12px;list-style:none;display:flex;gap:10px;justify-content:space-between;transition:background .15s ease}
+details.ac summary::-webkit-details-marker{display:none}
+details.ac summary::after{content:"+";color:var(--accent);font-size:16px;line-height:1}
+details.ac[open] summary{background:var(--ink);color:var(--paper);border-bottom:2px solid var(--ink)}
+details.ac[open] summary::after{content:"−"}
+details.ac summary:hover{background:var(--paper2)}
+details.ac[open] summary:hover{background:var(--ink)}
+details.ac .db{padding:12px 14px;font-size:12px;line-height:1.7;color:var(--ink2)}
+details.ac .db b{color:var(--ink)}
+.fgrid{display:grid;grid-template-columns:240px 1fr;border:2px solid var(--ink);background:var(--paper)}
+.fgrid .fl{border-right:2px solid var(--ink)}
+.fgrid .fl button{display:block;width:100%;text-align:left;font:inherit;font-size:12px;padding:10px 12px;border:0;border-bottom:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;transition:background .15s ease}
+.fgrid .fl button:last-child{border-bottom:0}
+.fgrid .fl button:hover{background:var(--paper2)}
+.fgrid .fl button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.fgrid .fr{padding:16px}
+.f4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.f4>div{border:1.5px solid var(--ink);padding:10px;background:var(--paper2);font-size:12px;line-height:1.6}
+.f4 h4{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.14em;margin-bottom:6px;color:var(--accent);font-weight:500}
+.vr{background:#ffe3d6;border-bottom:2px solid var(--accent);padding:0 2px}
+.chk{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1.5px solid var(--mute1);font-size:12px;cursor:pointer}
+.chk input{accent-color:var(--accent);width:15px;height:15px}
+.chk .w{margin-left:auto;color:var(--ink3)}
+.big{font-family:var(--disp);font-size:44px;letter-spacing:-.04em;line-height:1}
+.res{padding:12px 14px;border:2px solid var(--ink);background:var(--paper);margin-top:12px}
+@media (max-width:900px){
+  .ngrid{grid-template-columns:1fr 1fr}.ncol{border-bottom:1.5px solid var(--ink)}
+  .mets{grid-template-columns:1fr 1fr}.mets>div{border-bottom:1.5px solid var(--ink)}
+  .fgrid{grid-template-columns:1fr}.fgrid .fl{border-right:0;border-bottom:2px solid var(--ink)}
+  .f4{grid-template-columns:1fr 1fr}
+  .pane{padding:18px 14px}
+}
+@media (max-width:560px){.f4,.ngrid{grid-template-columns:1fr}}
+.grid2>*,.grid3>*{min-width:0}
+.cd pre{white-space:pre-wrap;word-break:break-all}
+
+.gantt{display:grid;grid-template-columns:repeat(13,1fr);border:2px solid var(--ink);background:var(--paper)}
+.gantt .wk{font-size:10px;text-align:center;padding:5px 0;border-bottom:2px solid var(--ink);border-right:1.5px solid var(--mute1);background:var(--paper2);color:var(--ink2)}
+.gantt .wk:nth-child(13){border-right:0}
+.gb{font:inherit;text-align:left;border:0;border-right:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:12px 12px;cursor:pointer;transition:background .15s ease;min-height:92px}
+.gb:last-child{border-right:0}
+.gb:hover{background:var(--paper2)}
+.gb[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.gb .pn{font-size:10px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+.gb b{display:block;font-size:13px;font-weight:600;margin:3px 0}
+.gb span{font-size:11px;opacity:.75}
+@media (max-width:900px){.gantt{grid-template-columns:repeat(13,minmax(34px,1fr));overflow-x:auto}.gb{padding:8px}.gb b{font-size:11px}.gb span{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">ai—q.fit<b>/</b></div>
+    <span class="lt">Demo · simulación</span>
+  </header>
+  <div class="strip">
+    <span>DOC // AIQ-DEMO-ESF-001 <span class="m">· REV / A</span></span>
+    <span><span class="dot">●</span> Datos ficticios <span class="m">· Esfera Latam · HOJA 01 / FLUJO</span></span>
+  </div>
+
+  <div class="kicker" style="margin-top:36px">§ Embudo de reclutamiento · una búsqueda de headhunting</div>
+  <h1>Del pedido del cliente a la contratación, <span class="acc">sin copiar y pegar/</span></h1>
+  <p class="lead">Primero un recorrido de una búsqueda de principio a fin (1:30 min). Después, un simulador donde hacés de consultor/a: recibís el pedido, publicás, revisás postulaciones, armás la terna y cerrás la búsqueda. Y una pestaña por tema para bajar al detalle: candidato único, puntaje, el número, arquitectura y hoja de ruta.</p>
+
+  <div class="sim"><span class="dot">●</span><span><b>Simulación ilustrativa.</b> Los nombres, cifras y mensajes son ficticios y no hay conexión con sistemas reales. Sirve para mostrar el flujo y los puntos donde una persona decide. Los portales y sistemas definitivos se confirman en Fase 0.</span></div>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Secciones"></nav>
+
+  <section id="tab-tour" class="tabp on">
+  <div class="main">
+    <aside class="side">
+      <div class="phead"><span>Etapas</span><span class="r" id="stepcount">01 / 08</span></div>
+      <ol class="steps" id="steps"></ol>
+    </aside>
+    <section class="stage">
+      <div class="phead"><span id="phtitle">FIG. 01 · Pedido</span><span class="r" id="clock">00:00</span></div>
+      <div class="scene">
+        <div class="kicker" id="skick"></div>
+        <h2 class="stitle" id="stitle"></h2>
+        <p class="sdesc" id="sdesc"></p>
+        <div class="flow" id="flow"></div>
+        <div class="canvas" id="canvas"></div>
+      </div>
+      <div class="ctl">
+        <button class="btn" id="bPrev" aria-label="Etapa anterior">←</button>
+        <button class="btn pri" id="bPlay" aria-label="Reproducir o pausar">❚❚ Pausa</button>
+        <button class="btn" id="bNext" aria-label="Etapa siguiente">→</button>
+        <button class="btn" id="bRestart">Reiniciar</button>
+        <div class="prog"><i id="gprog"></i></div>
+        <button class="btn" id="bSpeed" aria-label="Velocidad">1x</button>
+      </div>
+      <div class="log" id="log" aria-live="off"></div>
+    </section>
+  </div>
+  </section>
+<section id="tab-sim" class="tabp"><div class="pane" id="p-sim"></div></section>
+<section id="tab-dedup" class="tabp"><div class="pane" id="p-dedup"></div></section>
+<section id="tab-score" class="tabp"><div class="pane" id="p-score"></div></section>
+<section id="tab-num" class="tabp"><div class="pane" id="p-num"></div></section>
+<section id="tab-arq" class="tabp"><div class="pane" id="p-arq"></div></section>
+<section id="tab-road" class="tabp"><div class="pane" id="p-road"></div></section>
+
+  <div class="foot"><span>Orquestador · LLM · portales · correo</span><span>Recorrido: espacio = pausa · ← → = etapas</span></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const FLOW=["Cliente","Orquestador","LLM","Portales","Correo","Consultor/a"];
+const stepsEl=$("#steps"),canvas=$("#canvas"),logEl=$("#log");
+
+/* ---------- escenas ---------- */
+const S=[];
+
+S.push({
+ ph:"FIG. 01 · Pedido",kick:"§01 · Pedido del cliente",title:"El cliente pide una búsqueda y el LLM arma la ficha",
+ desc:"El pedido llega por correo o formulario, como llega hoy. El LLM lo lee y completa una ficha estructurada; el orquestador crea la búsqueda y la deja lista para que el consultor la revise.",
+ dur:10000,flow:[0,1,2],
+ html:`<div class="grid2">
+  <div class="mail rv" data-at="300">
+   <div class="mh"><b>De:</b> Cliente retail (confidencial)<br><b>Para:</b> búsquedas · Esfera Latam<br><b>Asunto:</b> Búsqueda · Gerente Comercial</div>
+   <div class="mb">Necesitamos un/a Gerente Comercial para Bogotá. Buscamos experiencia en retail y a cargo de equipos de ventas, con foco en cumplimiento de metas. Aspiración salarial máxima: $9.000.000 COP.</div>
+   <div class="mf">Pedido recibido · 09:12</div>
+  </div>
+  <div class="cd rv" data-at="2200"><div class="ch"><span>Ficha de búsqueda · LLM</span><span class="acc">Borrador</span></div><div class="cb">
+   <div class="row rv" data-at="3000"><span class="k">Cargo</span><span>Gerente Comercial</span></div>
+   <div class="row rv" data-at="3800"><span class="k">Ciudad</span><span>Bogotá</span></div>
+   <div class="row rv" data-at="4600"><span class="k">Experiencia</span><span>5 años o más</span></div>
+   <div class="row rv" data-at="5400"><span class="k">Tope salarial</span><span>$9.000.000 COP</span></div>
+   <div class="row rv" data-at="6200"><span class="k">Criterios</span><span>ventas · gestión comercial · equipos · retail · metas</span></div>
+   <div class="row rv" data-at="7400"><span class="k">Registro</span><span class="chip k">Búsqueda BUS-0101 creada</span></div>
+  </div></div></div>`,
+ log:[[400,"CLIENTE","pedido recibido · Gerente Comercial · Bogotá"],[2300,"LLM","extrayendo cargo, ciudad, experiencia, tope y criterios"],[6300,"LLM","ficha completa · 5 campos"],[7500,"ORQ","búsqueda BUS-0101 creada · pendiente de revisión"]]
+});
+
+S.push({
+ ph:"FIG. 02 · Rúbrica",kick:"§02 · Perfil y rúbrica",title:"El LLM propone el perfil; el consultor lo aprueba",
+ desc:"A partir de la ficha, el LLM redacta el perfil de búsqueda y propone los criterios con su peso. El consultor ajusta lo que haga falta y aprueba antes de buscar. Nada sale sin esa revisión.",
+ dur:11000,flow:[1,2,5],
+ html:`<div class="grid2">
+  <div class="cd rv" data-at="200"><div class="ch"><span>Perfil de búsqueda · LLM</span><span class="acc">Pendiente de aprobación</span></div><div class="cb">
+   <div class="ad cursor" data-tw="Gerente Comercial · Bogotá
+
+Empresa del sector retail busca un/a Gerente Comercial para liderar equipos de ventas, gestionar la relación comercial y responder por el cumplimiento de metas.
+
+Perfil
+· 5 años o más de experiencia comercial
+· Experiencia liderando equipos
+· Residencia en Bogotá
+
+Confidencial: no se publica el nombre del cliente." data-at="600" data-dur="5000"></div>
+  </div></div>
+  <div style="display:flex;flex-direction:column;gap:16px">
+   <div class="cd rv" data-at="5800"><div class="ch"><span>Rúbrica de evaluación</span><span>Total 100</span></div><div class="cb">
+    <div class="row"><span>Palabras clave del cargo</span><span class="chip">40</span></div>
+    <div class="row"><span>Años de experiencia</span><span class="chip">25</span></div>
+    <div class="row"><span>Ciudad</span><span class="chip">15</span></div>
+    <div class="row"><span>Aspiración salarial</span><span class="chip">20</span></div>
+   </div></div>
+   <div class="cd rv" data-at="7600"><div class="ch"><span>Aprobación</span><span>Persona</span></div><div class="cb" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+    <span style="font-size:12px">El consultor revisa perfil y rúbrica</span>
+    <span class="chip ok rv" data-at="9200">Aprobado</span></div></div>
+  </div></div>`,
+ log:[[700,"LLM","redactando perfil desde la ficha"],[5900,"LLM","rúbrica propuesta · 4 criterios"],[9200,"CONSULT","perfil y rúbrica aprobados"]]
+});
+
+S.push({
+ ph:"FIG. 03 · Publicación",kick:"§03 · Publicación y búsqueda directa",title:"Cada canal, por la vía que permite",
+ desc:"Donde el portal tiene integración, se publica solo. Donde solo hay panel, el aviso queda listo para que una persona lo publique en minutos. La búsqueda directa de perfiles, propia del headhunting, la hace el consultor y queda registrada con su origen.",
+ dur:12000,flow:[1,3],
+ html:`<div class="cd rv" data-at="200"><div class="ch"><span>Búsqueda BUS-0101 · estado por canal</span><span>5 canales de ejemplo</span></div>
+  <table><thead><tr><th>Canal</th><th>Vía</th><th>Estado</th></tr></thead><tbody>
+   <tr><td>Computrabajo</td><td><span class="chip bl">Automática</span></td><td class="stk"><span class="chip wr rv" data-at="800" data-until="2200">Publicando</span><span class="chip ok rv" data-at="2200">Publicado</span></td></tr>
+   <tr><td>Elempleo</td><td><span class="chip">Contrato</span></td><td class="stk"><span class="chip wr rv" data-at="1400" data-until="3200">Publicando</span><span class="chip ok rv" data-at="3200">Publicado</span></td></tr>
+   <tr><td>Magneto</td><td><span class="chip">Contrato</span></td><td class="stk"><span class="chip wr rv" data-at="2000" data-until="4200">Publicando</span><span class="chip ok rv" data-at="4200">Publicado</span></td></tr>
+   <tr><td>LinkedIn <span style="color:var(--ink3)">(solo panel)</span></td><td><span class="chip ac">Asistida</span></td><td class="stk"><span class="chip wr rv" data-at="2600" data-until="8400">Tarea para una persona</span><span class="chip ok rv" data-at="8400">Publicado · enlace registrado</span></td></tr>
+   <tr><td>Contacto directo</td><td><span class="chip k">Consultor/a</span></td><td class="stk"><span class="chip wr rv" data-at="3200" data-until="9600">Abordando perfiles</span><span class="chip ok rv" data-at="9600">Registrados con origen</span></td></tr>
+  </tbody></table></div>
+  <div class="cd rv" data-at="5200" style="margin-top:16px"><div class="ch ac"><span>Tarea asistida · LinkedIn</span><span>~6 min</span></div><div class="cb" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between">
+   <span style="font-size:12px">Aviso adaptado al formato del canal, listo para pegar.</span>
+   <span style="display:flex;gap:8px"><span class="btn fake rv" data-at="5800">Copiar aviso</span><span class="btn pri fake rv" data-at="7600">Marcar publicado</span></span>
+  </div></div>`,
+ log:[[900,"ORQ","publicando en canales con integración"],[2700,"ORQ","LinkedIn sin API · tarea asistida creada"],[5900,"CONSULT","aviso copiado desde el orquestador"],[8400,"ORQ","enlace registrado · etiqueta de origen asignada"]]
+});
+
+S.push({
+ ph:"FIG. 04 · Captura",kick:"§04 · Captura",title:"Las postulaciones llegan de varias vías",
+ desc:"Cada registro entra a una base única con su origen y su documento tal como lo escribió la persona. Todavía no se sabe si hay duplicados ni documentos con errores: eso lo resuelve el siguiente paso.",
+ dur:11000,flow:[3,1],
+ html:`<div class="cd"><div class="ch"><span>Postulaciones entrantes · BUS-0101</span><span id="cnt1" class="acc">0 recibidas</span></div>
+ <table><thead><tr><th>Candidato/a</th><th>Origen</th><th>Documento (como llegó)</th></tr></thead><tbody>
+  <tr class="rv" data-at="700"><td>Laura Marcela Gómez Prieto</td><td><span class="chip bl">Computrabajo</span></td><td>1.020.345.678</td></tr>
+  <tr class="rv" data-at="1800"><td>Andrés Felipe Cardona Ruiz</td><td><span class="chip bl">LinkedIn</span></td><td>79.456.123</td></tr>
+  <tr class="rv" data-at="2900"><td>Andrés Felipe Cardona Ruiz</td><td><span class="chip bl">Elempleo</span></td><td>79456123</td></tr>
+  <tr class="rv" data-at="4000"><td>Julián Torres</td><td><span class="chip bl">Magneto</span></td><td>A12-345</td></tr>
+  <tr class="rv" data-at="5100"><td>Sofía Vargas Mejía</td><td><span class="chip bl">LinkedIn</span></td><td>52.789.456</td></tr>
+  <tr class="rv" data-at="6200"><td>Camilo Restrepo Ocampo</td><td><span class="chip k">Contacto directo</span></td><td>80.123.456</td></tr>
+ </tbody></table></div>
+ <p class="rv" data-at="8000" style="margin-top:12px;font-size:12px;color:var(--ink2)"><span class="dot">●</span> El orquestador monitorea cada vía: si un canal deja de entregar registros, avisa. Los archivos de CV se guardan con su huella para detectar reenvíos.</p>`,
+ count:{id:"cnt1",steps:[700,1800,2900,4000,5100,6200],label:" recibidas"},
+ log:[[800,"ORQ","registro 1 · origen COMPUTRABAJO"],[3000,"ORQ","registro 3 · origen ELEMPLEO"],[6300,"ORQ","registro 6 · origen CONTACTO_DIRECTO"],[8100,"ORQ","6 registros · 5 vías de captura · sin alertas"]]
+});
+
+S.push({
+ ph:"FIG. 05 · Candidato único",kick:"§05 · Candidato único",title:"Una persona, un registro, aunque el documento llegue distinto",
+ desc:"El documento se normaliza (sin puntos ni guiones) y se controla: la cédula colombiana es numérica, de 6 a 10 cifras. El mismo documento unifica solo; un documento inválido se descarta con motivo y se avisa.",
+ dur:11000,flow:[1,5],
+ html:`<div class="grid3">
+  <div class="cd rv" data-at="300"><div class="ch"><span>Registro 2 · LinkedIn</span><span>Andrés F. Cardona</span></div><div class="cb">
+   <div class="row"><span class="k">Llegó</span><span>79.456.123</span></div>
+   <div class="row rv" data-at="1500"><span class="k">Normalizado</span><span class="chip k">79456123</span></div>
+   <div class="row rv" data-at="2300"><span class="k">Válido</span><span class="chip ok">Sí</span></div></div></div>
+  <div class="cd rv" data-at="1000"><div class="ch"><span>Registro 3 · Elempleo</span><span>Andrés F. Cardona</span></div><div class="cb">
+   <div class="row"><span class="k">Llegó</span><span>79456123</span></div>
+   <div class="row rv" data-at="1900"><span class="k">Normalizado</span><span class="chip k">79456123</span></div>
+   <div class="row rv" data-at="2700"><span class="k">Válido</span><span class="chip ok">Sí</span></div></div></div>
+  <div class="cd rv" data-at="3300"><div class="ch ac"><span>Mismo documento</span><span>Unifica solo</span></div><div class="cb" style="font-size:12px;line-height:1.6">
+   <div class="rv" data-at="3900"><span class="chip ok">Coincide</span> documento normalizado</div>
+   <p class="rv" data-at="4600" style="margin-top:10px;color:var(--ink2)">Una persona con 2 postulaciones; el origen se conserva en cada una.</p>
+   <div class="rv" data-at="5400" style="margin-top:10px"><span class="chip k">1 candidato · 2 postulaciones</span></div></div></div>
+ </div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="cd rv" data-at="6400"><div class="ch"><span>Registro 4 · Magneto</span><span>Julián Torres</span></div><div class="cb">
+   <div class="row"><span class="k">Llegó</span><span>A12-345</span></div>
+   <div class="row rv" data-at="7200"><span class="k">Control</span><span class="chip wr">Contiene letras</span></div>
+   <div class="row rv" data-at="8000"><span class="k">Resultado</span><span class="chip ac">Descartado · documento no válido</span></div></div></div>
+  <div class="cd rv" data-at="8800"><div class="ch"><span>Resultado en la base única</span><span class="acc">Sin intervención</span></div><div class="cb" style="font-size:12px;line-height:1.8">
+   <span class="chip k">6 registros</span> → <span class="chip ok">4 candidatos para evaluar</span><br>
+   <span class="chip">1 duplicado unificado</span> <span class="chip wr">1 documento inválido</span></div></div>
+ </div>`,
+ log:[[1600,"ORQ","79.456.123 → 79456123 · 79456123 → 79456123"],[4000,"ORQ","mismo documento · registros 2 y 3 unificados"],[7300,"ORQ","registro 4 · documento con letras · descartado con motivo"],[9000,"ORQ","4 candidatos válidos pasan a evaluación"]]
+});
+
+S.push({
+ ph:"FIG. 06 · Puntaje",kick:"§06 · Evaluación",title:"El puntaje ordena; el consultor decide",
+ desc:"Cada candidato se compara contra la rúbrica aprobada y queda con puntaje y motivos. El puntaje es una ayuda para ordenar la revisión: nadie avanza ni se descarta solo por el sistema.",
+ dur:11000,flow:[1,2,5],
+ html:`<div class="cd"><div class="ch"><span>Puntaje contra rúbrica · 4 candidatos</span><span>Umbral de revisión 70</span></div>
+ <table><thead><tr><th>Candidato/a</th><th style="width:30%">Puntaje</th><th class="hm">Motivo principal</th><th>Decisión</th></tr></thead><tbody>
+  <tr class="rv" data-at="600"><td>Laura Gómez <b>100</b></td><td><div class="bar"><i class="hi" style="--w:100%"></i><span class="thr" style="left:70%"></span></div></td><td class="hm">5 de 5 palabras clave · 6 años · Bogotá</td><td><span class="chip ok rv" data-at="7000">Preselecciona</span></td></tr>
+  <tr class="rv" data-at="1500"><td>Sofía Vargas <b>90</b></td><td><div class="bar"><i class="hi" style="--w:90%"></i><span class="thr" style="left:70%"></span></div></td><td class="hm">4 de 5 · 8 años · aspiración sobre el tope</td><td><span class="chip ok rv" data-at="7600">Preselecciona</span></td></tr>
+  <tr class="rv" data-at="2400"><td>Camilo Restrepo <b>80</b></td><td><div class="bar"><i class="hi" style="--w:80%"></i><span class="thr" style="left:70%"></span></div></td><td class="hm">3 de 5 · 10 años · aspiración sobre el tope</td><td><span class="chip ok rv" data-at="8200">Preselecciona</span></td></tr>
+  <tr class="rv" data-at="3300"><td>Andrés Cardona <b>65</b></td><td><div class="bar"><i style="--w:65%"></i><span class="thr" style="left:70%"></span></div></td><td class="hm">3 de 5 · 4 años · vive en Medellín</td><td><span class="chip wr rv" data-at="8800">En revisión</span></td></tr>
+ </tbody></table></div>
+ <p class="rv" data-at="9600" style="margin-top:12px;font-size:12px;color:var(--ink2)"><span class="dot">●</span> Quienes quedan bajo el umbral los revisa el consultor antes de cualquier respuesta. Criterios y motivos quedan guardados para auditar la decisión.</p>`,
+ log:[[700,"ORQ","evaluando 4 candidatos contra la rúbrica aprobada"],[4000,"ORQ","puntajes calculados · 100 / 90 / 80 / 65"],[7100,"CONSULT","confirma 3 preselecciones"],[8800,"CONSULT","1 caso bajo umbral · revisión manual"]]
+});
+
+S.push({
+ ph:"FIG. 07 · Seguimiento",kick:"§07 · Seguimiento y terna",title:"Cada paso, un click; el cliente ve la terna",
+ desc:"El consultor recibe el resumen con botones para preseleccionar o descartar, y cada decisión mueve al candidato de etapa y avisa. Quienes llegan a entrevista y pasan el filtro forman la terna que se presenta al cliente.",
+ dur:12000,flow:[1,4,5],
+ html:`<div class="grid2">
+  <div class="mail rv" data-at="300">
+   <div class="mh"><b>Para:</b> Consultor/a<br><b>Asunto:</b> 3 candidatos para revisar · 2 descartados</div>
+   <div class="mb">Laura Gómez · 100/100<br>Sofía Vargas · 90/100<br>Camilo Restrepo · 80/100<br><br><span class="btn fake" id="bPre">Preseleccionar</span> <span class="btn fake">Descartar</span></div>
+   <div class="mf">El puntaje ayuda a ordenar; decide el consultor.</div>
+  </div>
+  <div class="cd rv" data-at="1400"><div class="ch"><span>Etapas · Laura Gómez</span><span class="acc">Un click por paso</span></div><div class="cb">
+   <div class="row"><span>Postulado</span><span class="chip ok rv" data-at="2200">Hecho</span></div>
+   <div class="row"><span>Preseleccionado</span><span class="chip ok rv" data-at="3400">Hecho</span></div>
+   <div class="row"><span>Entrevista</span><span class="chip ok rv" data-at="4800">Hecho</span></div>
+   <div class="row"><span>Terna al cliente</span><span class="chip ac rv" data-at="6200">Incluida</span></div>
+  </div></div></div>
+ <div class="cd rv" data-at="7200" style="margin-top:16px"><div class="ch ac"><span>Terna presentada al cliente · BUS-0101</span><span>Informe generado</span></div>
+  <table><thead><tr><th>Candidato/a</th><th>Puntaje</th><th class="hm">Aspiración</th><th>Estado</th></tr></thead><tbody>
+   <tr><td>Laura Gómez</td><td>100</td><td class="hm">$8.500.000 COP</td><td><span class="chip bl">En terna</span></td></tr>
+   <tr><td>Sofía Vargas</td><td>90</td><td class="hm">$9.500.000 COP</td><td><span class="chip bl">En terna</span></td></tr>
+   <tr><td>Camilo Restrepo</td><td>80</td><td class="hm">$10.200.000 COP</td><td><span class="chip bl">En terna</span></td></tr>
+  </tbody></table></div>`,
+ press:{sel:"#bPre",at:1800},
+ log:[[400,"ORQ","resumen enviado al consultor · 3 para revisar"],[1900,"CONSULT","click en Preseleccionar"],[3500,"ORQ","Laura Gómez · Postulado → Preseleccionado · aviso enviado"],[4900,"CONSULT","entrevista realizada · avanza"],[7300,"ORQ","terna armada · informe para el cliente generado"]]
+});
+
+S.push({
+ ph:"FIG. 08 · Cierre",kick:"§08 · Cierre y control",title:"El cliente elige, la búsqueda se cierra y nada se pierde de vista",
+ desc:"Al contratar, el orquestador cierra la búsqueda, retira los avisos de los canales y deja el resumen para el cliente. Cada día a las 08:00 la vigilancia avisa qué tareas llevan más días de los acordados en una etapa.",
+ dur:11000,flow:[1,4,5],
+ html:`<div class="grid2">
+  <div class="mail rv" data-at="300">
+   <div class="mh"><b>Para:</b> Cliente · consultor/a<br><b>Asunto:</b> Cierre de búsqueda · Gerente Comercial</div>
+   <div class="mb">El cliente eligió a <b>Sofía Vargas Mejía</b>.<br><br>Búsqueda BUS-0101 cerrada. Avisos retirados de los 4 canales. Resumen del proceso adjunto.</div>
+   <div class="mf rv" data-at="2400">Contratado · cierre registrado</div>
+  </div>
+  <div class="cd rv" data-at="3600"><div class="ch ac"><span>Vigilancia diaria · 08:00</span><span>Ejemplo</span></div><div class="cb">
+   <div class="row rv" data-at="4400"><span>Camilo Restrepo</span><span class="chip wr">6 días en Entrevista · máx. 5</span></div>
+   <div class="row rv" data-at="5400"><span>Andrés Cardona</span><span class="chip wr">3 días en Postulado · máx. 2</span></div>
+   <p class="rv" data-at="6400" style="margin-top:10px;font-size:12px;color:var(--ink2)">Un aviso al consultor con las tareas vencidas y el estado del embudo.</p>
+  </div></div></div>
+ <div class="kpi rv" data-at="7400" style="margin-top:16px">
+  <div><div class="v">6 → 4</div><div class="l">Registros a candidatos válidos</div></div>
+  <div><div class="v">2</div><div class="l">Descartes automáticos con motivo</div></div>
+  <div><div class="v">3</div><div class="l">Candidatos en la terna</div></div>
+  <div><div class="v">1</div><div class="l">Contratación y búsqueda cerrada</div></div>
+ </div>
+ <p class="rv" data-at="9000" style="margin-top:12px;font-size:12px;color:var(--ink2)"><span class="dot">●</span> Las cifras de arriba cuentan los pasos de esta simulación, no son resultados medidos. En un piloto se miden horas por búsqueda, días en etapa y tareas vencidas.</p>`,
+ log:[[400,"CLIENTE","elige a Sofía Vargas Mejía"],[2500,"ORQ","búsqueda BUS-0101 cerrada · avisos retirados"],[4500,"ORQ","vigilancia · 2 tareas vencidas"],[5500,"ORQ","aviso enviado al consultor"]]
+});
+
+/* ---------- motor del recorrido ---------- */
+let cur=0,t=0,playing=true,speed=1,last=0,els=[];
+const fmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const total=S.reduce((a,s)=>a+s.dur,0);
+const before=i=>S.slice(0,i).reduce((a,s)=>a+s.dur,0);
+
+S.forEach((s,i)=>{
+  const li=document.createElement("li");
+  li.innerHTML=`<span class="n">§${String(i+1).padStart(2,"0")}</span><span class="tx">${s.kick.split("·")[1].trim()}</span><i class="pb"></i>`;
+  li.addEventListener("click",()=>go(i));
+  stepsEl.appendChild(li);
+});
+const logLines=[];
+S.forEach((s,i)=>s.log.forEach(l=>{
+  const d=document.createElement("div");d.className="ln";
+  d.innerHTML=`<span class="t">${fmt(before(i)+l[0])}</span> <span class="g">${l[1].padEnd(7," ")}</span> ${l[2]}`;
+  logEl.appendChild(d);logLines.push({d,s:i,at:l[0]});
+}));
+
+function build(i){
+  const s=S[i];cur=i;
+  $("#skick").textContent=s.kick;$("#stitle").textContent=s.title;$("#sdesc").textContent=s.desc;
+  $("#phtitle").textContent=s.ph;$("#stepcount").textContent=String(i+1).padStart(2,"0")+" / "+String(S.length).padStart(2,"0");
+  $("#flow").innerHTML=s.flow.map((n,k)=>(k?'<span class="ar"></span>':'')+`<span class="nd on">${FLOW[n]}</span>`).join("");
+  canvas.innerHTML=s.html;
+  els=[...canvas.querySelectorAll("[data-at]")].map(e=>({e,at:+e.dataset.at,until:e.dataset.until?+e.dataset.until:Infinity,tw:e.dataset.tw,dur:+e.dataset.dur||0}));
+  [...stepsEl.children].forEach((li,k)=>{li.classList.toggle("cur",k===i);li.classList.toggle("done",k<i)});
+}
+function frame(){
+  const s=S[cur];
+  els.forEach(o=>{
+    if(o.tw!==undefined){
+      const p=Math.max(0,Math.min(1,(t-o.at)/o.dur));
+      o.e.textContent=o.tw.slice(0,Math.round(o.tw.length*p));
+      o.e.classList.toggle("cursor",p<1);
+      o.e.classList.toggle("on",t>=o.at);
+    } else {
+      o.e.classList.toggle("on",t>=o.at&&t<o.until);
+    }
+  });
+  if(s.count){const n=s.count.steps.filter(x=>t>=x).length;$("#"+s.count.id).textContent=n+s.count.label}
+  if(s.press){const b=canvas.querySelector(s.press.sel);if(b)b.classList.toggle("press",t>=s.press.at)}
+  let lastOn=null;
+  logLines.forEach(l=>{const on=l.s<cur||(l.s===cur&&l.at<=t);l.d.classList.toggle("on",on);if(on)lastOn=l.d});
+  if(lastOn)logEl.scrollTop=logEl.scrollHeight;
+  const g=before(cur)+t;
+  $("#gprog").style.width=(100*g/total)+"%";$("#clock").textContent=fmt(g)+" / "+fmt(total);
+  [...stepsEl.children].forEach((li,k)=>{li.querySelector(".pb").style.width=k<cur?"100%":k===cur?(100*t/s.dur)+"%":"0"});
+}
+function go(i,at){
+  i=Math.max(0,Math.min(S.length-1,i));
+  build(i);t=at||0;frame();
+}
+function tick(ts){
+  if(playing){
+    const dt=Math.min(100,ts-last);t+=dt*speed;
+    if(t>=S[cur].dur){
+      if(cur<S.length-1){go(cur+1)}else{t=S[cur].dur;playing=false;setPlay()}
+    }
+    frame();
+  }
+  last=ts;requestAnimationFrame(tick);
+}
+window.__tourPause=function(){playing=false;setPlay()};
+function setPlay(){$("#bPlay").textContent=playing?"❚❚ Pausa":"▶ Reproducir"}
+$("#bPlay").onclick=()=>{
+  if(!playing&&cur===S.length-1&&t>=S[cur].dur){go(0)}
+  playing=!playing;setPlay();
+};
+$("#bPrev").onclick=()=>go(cur-1);
+$("#bNext").onclick=()=>go(cur+1);
+$("#bRestart").onclick=()=>{go(0);playing=true;setPlay()};
+$("#bSpeed").onclick=()=>{speed=speed===1?1.5:speed===1.5?2:1;$("#bSpeed").textContent=speed+"x"};
+document.addEventListener("keydown",e=>{
+  if(!$("#tab-tour").classList.contains("on")||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.code==="Space"){e.preventDefault();$("#bPlay").click()}
+  else if(e.code==="ArrowRight")go(cur+1);
+  else if(e.code==="ArrowLeft")go(cur-1);
+});
+const q=new URLSearchParams(location.search);
+go(q.has("s")?(+q.get("s")-1):0,q.has("t")?+q.get("t"):0);
+if(q.get("pause")==="1"){playing=false}
+setPlay();
+requestAnimationFrame(ts=>{last=ts;tick(ts)});
+})();
+</script>
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const TABS=[
+ {id:"tour",l:"Recorrido",s:"1:30"},
+ {id:"sim",l:"Simulador E2E",s:"vos decidís"},
+ {id:"dedup",l:"Candidato único"},
+ {id:"score",l:"Puntaje"},
+ {id:"num",l:"El número"},
+ {id:"arq",l:"Arquitectura"},
+ {id:"road",l:"Hoja de ruta"}
+];
+const tabsEl=$("#tabs");
+function openTab(id){
+  TABS.forEach(t=>{
+    $("#tab-"+t.id).classList.toggle("on",t.id===id);
+    const b=tabsEl.querySelector('[data-t="'+t.id+'"]');b.setAttribute("aria-selected",t.id===id?"true":"false");
+  });
+  if(id!=="tour"&&window.__tourPause)window.__tourPause();
+}
+TABS.forEach(t=>{
+  const b=document.createElement("button");b.setAttribute("role","tab");b.dataset.t=t.id;
+  b.innerHTML=t.l+(t.s?"<small>"+t.s+"</small>":"");
+  b.onclick=()=>{openTab(t.id);try{history.replaceState(null,"","?tab="+t.id)}catch(e){}};
+  tabsEl.appendChild(b);
+});
+
+/* ================= SIMULADOR E2E ================= */
+const STG=["Postulado","Preseleccionado","Entrevista","Terna al cliente","Contratado","Descartado"];
+const SLA={"Postulado":2,"Preseleccionado":3,"Entrevista":5,"Terna al cliente":5};
+const PH=["Pedido","Perfil","Publicación","Postulaciones","Seguimiento"];
+let sim;
+function simReset(){
+  sim={ph:0,day:0,ev:[],mail:null,ch:{c:0,l:0},proc:false,hired:null,
+   cands:[
+    {id:"l",n:"Laura Gómez",sc:100,st:0,d:0,note:"Computrabajo · 6 años · Bogotá",ask:"$8.500.000"},
+    {id:"s",n:"Sofía Vargas",sc:90,st:0,d:0,note:"LinkedIn · 8 años · Bogotá",ask:"$9.500.000"},
+    {id:"c",n:"Camilo Restrepo",sc:80,st:0,d:0,note:"Contacto directo · 10 años",ask:"$10.200.000"},
+    {id:"a",n:"Andrés Cardona",sc:65,st:0,d:0,note:"2 postulaciones unificadas · Medellín",ask:"$7.000.000"},
+    {id:"j",n:"Julián Torres",sc:0,st:5,d:0,note:"Documento no válido (A12-345)",ask:"—"}
+   ]};
+}
+function log(tag,msg){sim.ev.push('<span class="t">D'+sim.day+'</span> <span class="g">'+tag.padEnd(7," ")+'</span> '+msg)}
+function overdue(c){return c.st<4&&SLA[STG[c.st]]!==undefined&&c.d>SLA[STG[c.st]]}
+function first(n){return n.split(" ")[0]}
+function mailFor(kind,c){
+  if(kind==="pre")return {to:c.n,subj:"Avanzaste en la búsqueda · Gerente Comercial",body:"Hola "+first(c.n)+", revisamos tu perfil y queremos avanzar. En los próximos días te escribimos para coordinar."};
+  if(kind==="ent")return {to:c.n,subj:"Te proponemos una entrevista",body:"Hola "+first(c.n)+", nos gustaría entrevistarte. Respondé este correo con dos horarios que te sirvan."};
+  if(kind==="ter")return {to:"Cliente (confidencial)",subj:"Terna · Gerente Comercial",body:"Adjuntamos el informe con la terna de la búsqueda. Quedamos atentos a tu elección."};
+  if(kind==="des")return {to:c.n,subj:"Sobre tu postulación",body:"Hola "+first(c.n)+", gracias por postularte. En esta búsqueda seguimos con otros perfiles y guardamos el tuyo para próximas oportunidades."};
+  if(kind==="con")return {to:"Cliente · consultor/a",subj:"Cierre de búsqueda · Gerente Comercial",body:"El cliente eligió a "+c.n+". Búsqueda cerrada y avisos retirados de los canales."};
+}
+function setMail(kind,c){sim.mail=mailFor(kind,c)}
+function renderSim(){
+  const p=$("#p-sim");
+  let h='<div class="kicker">§ Simulador · vos sos el/la consultor/a</div><h2 class="stitle">Llevá una búsqueda de principio a fin</h2><p class="sdesc">Cada paso lo disparás vos. El orquestador y el LLM preparan; la persona decide. Podés reiniciar cuando quieras.</p>';
+  h+='<div class="btnrow">'+PH.map((x,i)=>'<span class="chip '+(i<sim.ph?'ok':i===sim.ph?'k':'')+'">'+(i+1)+' · '+x+'</span>').join("")+'<button class="btn sm" data-act="reset" style="margin-left:auto">Reiniciar</button></div>';
+  if(sim.ph===0){
+    h+='<div class="mail"><div class="mh"><b>De:</b> Cliente retail (confidencial)<br><b>Asunto:</b> Búsqueda · Gerente Comercial</div><div class="mb">Necesitamos un/a Gerente Comercial para Bogotá. Buscamos experiencia en retail y a cargo de equipos de ventas, con foco en cumplimiento de metas. Aspiración salarial máxima: $9.000.000 COP.</div></div><div class="btnrow" style="margin-top:14px"><button class="btn pri" data-act="ficha">Que el LLM arme la ficha →</button></div>';
+  } else if(sim.ph===1){
+    h+='<div class="grid2"><div class="cd"><div class="ch"><span>Ficha · LLM</span><span class="acc">Borrador</span></div><div class="cb"><div class="row"><span class="k">Cargo</span><span>Gerente Comercial</span></div><div class="row"><span class="k">Ciudad</span><span>Bogotá</span></div><div class="row"><span class="k">Experiencia</span><span>5 años o más</span></div><div class="row"><span class="k">Tope</span><span>$9.000.000</span></div><div class="row"><span class="k">Criterios</span><span>ventas · gestión comercial · equipos · retail · metas</span></div></div></div><div class="cd"><div class="ch"><span>Rúbrica propuesta</span><span>100</span></div><div class="cb"><div class="row"><span>Palabras clave</span><span class="chip">40</span></div><div class="row"><span>Experiencia</span><span class="chip">25</span></div><div class="row"><span>Ciudad</span><span class="chip">15</span></div><div class="row"><span>Aspiración salarial</span><span class="chip">20</span></div></div></div></div><div class="btnrow" style="margin-top:14px"><button class="btn pri" data-act="aprobar">Aprobar perfil y rúbrica →</button></div>';
+  } else if(sim.ph===2){
+    const auto=sim.ch.c,li=sim.ch.l;
+    h+='<div class="cd"><div class="ch"><span>Canales de BUS-0101</span><span>'+(auto&&li?"Todo publicado":"Pendiente")+'</span></div><table><tbody>';
+    h+='<tr><td>Computrabajo · Elempleo · Magneto</td><td><span class="chip bl">Automática</span></td><td>'+(auto?'<span class="chip ok">Publicado</span>':'<button class="btn sm" data-act="pubauto">Publicar</button>')+'</td></tr>';
+    h+='<tr><td>LinkedIn (solo panel)</td><td><span class="chip ac">Asistida</span></td><td>'+(li?'<span class="chip ok">Publicado</span>':'<button class="btn sm" data-act="publi">Marcar publicado</button>')+'</td></tr></tbody></table></div>';
+    h+='<p class="note" style="margin-top:10px">LinkedIn no ofrece integración para esto: el orquestador deja el aviso listo y una persona lo publica en minutos.</p>';
+    if(auto&&li)h+='<div class="btnrow" style="margin-top:14px"><button class="btn pri" data-act="llegan">Dejar correr 3 días: llegan postulaciones →</button></div>';
+  } else if(sim.ph===3){
+    h+='<div class="cd"><div class="ch"><span>Entrada · 6 registros</span><span class="acc">'+(sim.proc?"Procesados":"Sin procesar")+'</span></div><table><thead><tr><th>Candidato/a</th><th>Origen</th><th>Documento</th>'+(sim.proc?'<th>Resultado</th>':'')+'</tr></thead><tbody>';
+    const R=[["Laura Gómez","Computrabajo","1.020.345.678","Válido · 100"],["Andrés Cardona","LinkedIn","79.456.123","Válido · 65"],["Andrés Cardona","Elempleo","79456123","Duplicado unificado"],["Julián Torres","Magneto","A12-345","Descartado · documento inválido"],["Sofía Vargas","LinkedIn","52.789.456","Válido · 90"],["Camilo Restrepo","Contacto directo","80.123.456","Válido · 80"]];
+    R.forEach(r=>{h+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td>'+(sim.proc?'<td><span class="chip '+(r[3].indexOf("Válido")===0?'ok':r[3].indexOf("Dup")===0?'':'wr')+'">'+r[3]+'</span></td>':'')+'</tr>'});
+    h+='</tbody></table></div><div class="btnrow" style="margin-top:14px">'+(sim.proc?'<button class="btn pri" data-act="tablero">Ver tablero de seguimiento →</button>':'<button class="btn pri" data-act="proc">Que el orquestador normalice, unifique y puntúe</button>')+'</div>';
+  } else {
+    const act=sim.cands.filter(c=>c.st<4).length,ter=sim.cands.filter(c=>c.st===3).length,od=sim.cands.filter(overdue).length;
+    h+='<div class="mets"><div><div class="v">'+sim.day+'</div><div class="l">Día simulado</div></div><div><div class="v">'+act+'</div><div class="l">Candidatos activos</div></div><div><div class="v">'+ter+'</div><div class="l">En terna</div></div><div><div class="v" style="color:'+(od?'var(--accent)':'inherit')+'">'+od+'</div><div class="l">Tareas vencidas</div></div></div>';
+    h+='<div class="btnrow"><button class="btn sm" data-act="dias"'+(sim.hired?' disabled':'')+'>+3 días y vigilancia 08:00</button></div>';
+    h+='<div class="kan" style="grid-template-columns:repeat(6,minmax(130px,1fr))">';
+    STG.forEach((s,i)=>{
+      const cs=sim.cands.filter(c=>c.st===i);
+      h+='<div class="kcol"><div class="kh"><span>'+s+'</span><span>'+cs.length+'</span></div>';
+      cs.forEach(c=>{
+        const o=overdue(c);
+        h+='<div class="kcard'+(o?' od':'')+'"><b>'+c.n+'</b>'+(c.sc?' <span class="chip">'+c.sc+'</span>':'')+'<small>'+c.note+'</small>'+(i<4?'<small>'+c.d+' d en etapa'+(o?' · vencida (máx. '+SLA[s]+')':'')+'</small>':'');
+        if(!sim.hired&&i<5){
+          h+='<div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap">';
+          if(i<3)h+='<button class="btn sm" data-act="adv" data-id="'+c.id+'">'+(i===0?'Preseleccionar':i===1?'A entrevista':'A terna')+' →</button>';
+          if(i===3)h+='<button class="btn sm pri" data-act="hire" data-id="'+c.id+'">Cliente elige</button>';
+          if(i<4)h+='<button class="btn sm" data-act="des" data-id="'+c.id+'">Descartar</button>';
+          h+='</div>';
+        }
+        h+='</div>';
+      });
+      h+='</div>';
+    });
+    h+='</div>';
+    if(sim.hired){
+      const hc=sim.cands.find(c=>c.id===sim.hired);
+      h+='<div class="res"><span class="chip ok">Búsqueda cerrada</span> Contratado/a: <b>'+hc.n+'</b> · avisos retirados de los canales · resumen enviado al cliente.</div>';
+    }
+    if(sim.mail){
+      h+='<div class="sub">Correo que saldría (plantilla propuesta)</div><div class="mail"><div class="mh"><b>Para:</b> '+sim.mail.to+'<br><b>Asunto:</b> '+sim.mail.subj+'</div><div class="mb">'+sim.mail.body+'</div><div class="mf">Se envía cuando el consultor hace click; el texto se ajusta con ustedes en Fase 0.</div></div>';
+    }
+  }
+  h+='<div class="sub">Registro de eventos</div><div class="evl" id="evl">'+(sim.ev.length?sim.ev.join("<br>"):'<span class="t">Todavía sin eventos.</span>')+'</div>';
+  p.innerHTML=h;
+  const e=$("#evl");if(e)e.scrollTop=e.scrollHeight;
+}
+$("#p-sim").addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
+  const a=b.dataset.act,c=sim.cands.find(x=>x.id===b.dataset.id);
+  if(a==="reset"){simReset();renderSim();return}
+  if(a==="ficha"){log("LLM","ficha extraída del pedido · 5 campos");log("ORQ","búsqueda BUS-0101 creada");sim.ph=1}
+  else if(a==="aprobar"){log("CONSULT","perfil y rúbrica aprobados");sim.ph=2}
+  else if(a==="pubauto"){sim.ch.c=1;log("ORQ","publicado en Computrabajo, Elempleo y Magneto")}
+  else if(a==="publi"){sim.ch.l=1;log("CONSULT","LinkedIn publicado · enlace registrado")}
+  else if(a==="llegan"){sim.day=3;log("ORQ","6 registros recibidos de 5 vías");sim.ph=3}
+  else if(a==="proc"){sim.proc=1;log("ORQ","79.456.123 y 79456123 → mismo documento · unificados");log("ORQ","A12-345 · documento con letras · descartado con motivo");log("ORQ","puntajes: 100 / 90 / 80 / 65")}
+  else if(a==="tablero"){log("ORQ","resumen enviado al consultor · 4 candidatos para revisar");sim.ph=4}
+  else if(a==="adv"){
+    c.st++;c.d=0;
+    if(c.st===1){setMail("pre",c);log("CONSULT",c.n+" · Postulado → Preseleccionado · aviso enviado")}
+    else if(c.st===2){setMail("ent",c);log("CONSULT",c.n+" · Preseleccionado → Entrevista · aviso enviado")}
+    else if(c.st===3){setMail("ter",c);log("ORQ",c.n+" entra a la terna · informe actualizado")}
+  }
+  else if(a==="des"){c.st=5;c.d=0;setMail("des",c);log("CONSULT",c.n+" descartado/a · respuesta cortés preparada")}
+  else if(a==="hire"){c.st=4;sim.hired=c.id;setMail("con",c);log("CLIENTE","elige a "+c.n);log("ORQ","búsqueda BUS-0101 cerrada · avisos retirados")}
+  else if(a==="dias"){
+    sim.day+=3;sim.cands.forEach(x=>{if(x.st<4)x.d+=3});
+    const o=sim.cands.filter(overdue);
+    log("ORQ","vigilancia 08:00 · "+(o.length?o.length+" tarea(s) vencida(s): "+o.map(x=>x.n+" ("+STG[x.st]+")").join(", "):"sin vencidas"));
+  }
+  renderSim();
+});
+simReset();renderSim();
+
+/* ================= CANDIDATO ÚNICO ================= */
+(function(){
+  const p=$("#p-dedup");
+  let rows=[],seen={};
+  p.innerHTML='<div class="kicker">§ Candidato único</div><h2 class="stitle">Probá un documento</h2><p class="sdesc">Escribí una cédula tal como la escribiría una persona, elegí el origen y registrala. El orquestador la normaliza, la controla (numérica, de 6 a 10 cifras) y detecta si ya está en la base.</p><div class="grid3"><div><label class="lbl" for="dn">Nombre</label><input type="text" id="dn" value="Andrés Felipe Cardona Ruiz"></div><div><label class="lbl" for="dd">Documento</label><input type="text" id="dd" value="79.456.123"></div><div><label class="lbl" for="do">Origen</label><select id="do"><option>Computrabajo</option><option>LinkedIn</option><option>Elempleo</option><option>Magneto</option><option>Contacto directo</option></select></div></div><div class="btnrow" style="margin-top:14px"><button class="btn pri" id="dadd">Registrar</button><button class="btn sm" id="dx1">Ejemplo: con puntos</button><button class="btn sm" id="dx2">Ejemplo: con letras</button><button class="btn sm" id="dx3">Ejemplo: muy corto</button><button class="btn sm" id="drst">Vaciar base</button></div><div id="dres"></div><div class="sub">Base única</div><div class="tw"><table><thead><tr><th>Candidato/a</th><th>Documento normalizado</th><th>Postulaciones</th><th>Origen</th></tr></thead><tbody id="dbody"><tr><td colspan="4" style="color:var(--ink3)">Vacía.</td></tr></tbody></table></div>';
+  const norm=s=>s.replace(/[.\s\-]/g,"");
+  function draw(){
+    const k=Object.keys(seen);
+    $("#dbody").innerHTML=k.length?k.map(d=>'<tr><td>'+seen[d].n+'</td><td>'+d+'</td><td>'+seen[d].o.length+'</td><td>'+seen[d].o.join(" · ")+'</td></tr>').join(""):'<tr><td colspan="4" style="color:var(--ink3)">Vacía.</td></tr>';
+  }
+  function add(){
+    const n=$("#dn").value.trim()||"(sin nombre)",raw=$("#dd").value,o=$("#do").value,d=norm(raw);
+    let m;
+    if(!/^[0-9]+$/.test(d)){m='<span class="chip wr">Contiene letras u otros signos</span> <b>'+raw+'</b> → no es una cédula válida. Se descarta con motivo y se avisa al consultor.'}
+    else if(d.length<6||d.length>10){m='<span class="chip wr">Largo '+d.length+'</span> la cédula tiene entre 6 y 10 cifras. Se descarta con motivo y se avisa.'}
+    else if(seen[d]){seen[d].o.push(o);m='<span class="chip ok">Mismo documento</span> <b>'+raw+'</b> → '+d+'. Ya existía: se suma la postulación ('+o+') al mismo candidato.'}
+    else{seen[d]={n:n,o:[o]};m='<span class="chip ok">Nuevo candidato</span> <b>'+raw+'</b> → '+d+' válido. Registrado desde '+o+'.'}
+    $("#dres").innerHTML='<div class="res">'+m+'</div>';draw();
+  }
+  $("#dadd").onclick=add;
+  $("#dx1").onclick=()=>{$("#dd").value="79456123"};
+  $("#dx2").onclick=()=>{$("#dd").value="A12-345"};
+  $("#dx3").onclick=()=>{$("#dd").value="12345"};
+  $("#drst").onclick=()=>{seen={};$("#dres").innerHTML="";draw()};
+})();
+
+/* ================= PUNTAJE ================= */
+(function(){
+  const p=$("#p-score");
+  const PRE={
+   l:{n:"Laura Gómez",cv:"Jefe de ventas en retail, gestión comercial de equipos de 12 personas, cumplimiento de metas.",y:6,c:"Bogota",s:8500000},
+   s:{n:"Sofía Vargas",cv:"Directora comercial, gestión comercial, equipos, retail, metas.",y:8,c:"Bogota",s:9500000},
+   c:{n:"Camilo Restrepo",cv:"Gerente de canal en consumo masivo: ventas, gestión comercial y equipos regionales.",y:10,c:"Bogota",s:10200000},
+   a:{n:"Andrés Cardona",cv:"Ejecutivo comercial en retail, ventas y cumplimiento de metas.",y:4,c:"Medellin",s:7000000}
+  };
+  const KW=[["ventas",/ventas/ig],["gestión comercial",/gesti[oó]n comercial/ig],["equipos",/equipos/ig],["retail",/retail/ig],["metas",/metas/ig]];
+  const TOPE=9000000;
+  const money=n=>"$"+n.toLocaleString("es-CO");
+  p.innerHTML='<div class="kicker">§ Puntaje contra rúbrica</div><h2 class="stitle">Movelo y mirá cómo se reordena</h2><p class="sdesc">Elegí un candidato o editá los datos. La rúbrica es la de la búsqueda (aprobada por el consultor). El puntaje ordena la revisión; no decide.</p><div class="btnrow" id="spre"></div><div class="grid2"><div><label class="lbl" for="scv">CV (texto)</label><input type="text" id="scv"><div class="sub">Palabras clave</div><div id="shl" class="note" style="min-height:48px"></div><label class="lbl" for="sy" style="margin-top:12px">Años de experiencia: <b id="syv"></b></label><input type="range" id="sy" min="0" max="15" step="1"><label class="lbl" for="sc" style="margin-top:12px">Ciudad</label><select id="sc"><option value="Bogota">Bogotá</option><option value="Medellin">Medellín</option><option value="Cali">Cali</option></select><label class="lbl" for="ss" style="margin-top:12px">Aspiración salarial: <b id="ssv"></b> (tope '+"$9.000.000"+')</label><input type="range" id="ss" min="4000000" max="13000000" step="500000"></div><div><div class="cd"><div class="ch"><span>Desglose</span><span>Umbral 70</span></div><div class="cb" id="sbr"></div></div><div class="res"><div class="big" id="stot"></div><div class="bar" style="margin-top:10px"><i id="sbar" style="width:0"></i><span class="thr" style="left:70%"></span></div><p class="note" id="sdec" style="margin-top:10px"></p></div></div></div>';
+  const pre=$("#spre");
+  Object.keys(PRE).forEach(k=>{const b=document.createElement("button");b.className="btn sm";b.textContent=PRE[k].n;b.onclick=()=>load(k);pre.appendChild(b)});
+  function load(k){const o=PRE[k];$("#scv").value=o.cv;$("#sy").value=o.y;$("#sc").value=o.c;$("#ss").value=o.s;calc()}
+  function calc(){
+    const cv=$("#scv").value,y=+$("#sy").value,c=$("#sc").value,s=+$("#ss").value;
+    let hit=0,html=cv;
+    KW.forEach(k=>{if(new RegExp(k[1].source,"i").test(cv))hit++});
+    html=cv.replace(/[<>&]/g,"");
+    KW.forEach(k=>{html=html.replace(new RegExp(k[1].source,"ig"),m=>'<span class="vr">'+m+'</span>')});
+    $("#shl").innerHTML=(html||"(vacío)")+'<br><br>Encontradas: <b>'+hit+' de 5</b> ('+KW.filter(k=>new RegExp(k[1].source,"i").test(cv)).map(k=>k[0]).join(", ")+')';
+    const kp=Math.min(40,hit*10),yp=y>=5?25:y>=2?15:y>=1?8:0,cp=c==="Bogota"?15:0,sp=s<=TOPE?20:s<=TOPE*1.2?10:0;
+    const tot=kp+yp+cp+sp;
+    $("#syv").textContent=y+" años";$("#ssv").textContent=money(s);
+    $("#sbr").innerHTML=[["Palabras clave ("+hit+"×10, máx. 40)",kp,40],["Experiencia",yp,25],["Ciudad",cp,15],["Aspiración salarial",sp,20]].map(r=>'<div class="row"><span>'+r[0]+'</span><span class="chip">'+r[1]+' / '+r[2]+'</span></div>').join("");
+    $("#stot").textContent=tot+" / 100";
+    const bar=$("#sbar");bar.style.width=tot+"%";bar.className=tot>=70?"hi":"";
+    $("#sdec").innerHTML=tot>=70?'<span class="chip ok">Sobre el umbral</span> Se propone al consultor para preselección. Decide la persona.':'<span class="chip wr">Bajo el umbral</span> Queda en revisión manual; no se descarta ni se responde sin que el consultor lo decida.';
+  }
+  ["scv","sy","sc","ss"].forEach(i=>$("#"+i).addEventListener("input",calc));
+  load("l");
+})();
+
+/* ================= EL NÚMERO ================= */
+(function(){
+  const p=$("#p-num");
+  p.innerHTML='<div class="kicker">§ El número</div><h2 class="stitle">¿Cuántas horas se recuperan?</h2><p class="sdesc">Poné los números reales de Esfera Latam y el cálculo se hace en vivo. Los valores iniciales son supuestos para conversar, no mediciones: en Fase 0 se miden con el equipo.</p><div class="grid2"><div><label class="lbl" for="n1">Búsquedas activas por mes: <b id="v1"></b></label><input type="range" id="n1" min="1" max="30" value="8"><label class="lbl" for="n2" style="margin-top:12px">Postulaciones por búsqueda: <b id="v2"></b></label><input type="range" id="n2" min="20" max="400" step="10" value="120"><label class="lbl" for="n3" style="margin-top:12px">Minutos manuales por postulación (copiar, revisar, ordenar, avisar): <b id="v3"></b></label><input type="range" id="n3" min="2" max="20" value="6"><label class="lbl" for="n4" style="margin-top:12px">% de ese trabajo que se automatiza: <b id="v4"></b></label><input type="range" id="n4" min="20" max="90" step="5" value="60"><label class="lbl" for="n5" style="margin-top:12px">Costo de la hora del equipo (COP): <b id="v5"></b></label><input type="range" id="n5" min="10000" max="80000" step="5000" value="30000"></div><div><div class="res"><div class="lbl">Horas recuperadas por mes</div><div class="big" id="o1"></div></div><div class="res"><div class="lbl">Horas por año</div><div class="big" id="o2"></div></div><div class="res"><div class="lbl">Valor de esas horas por año (COP)</div><div class="big" id="o3"></div></div><p class="note" style="margin-top:12px">Son horas que el equipo dedica hoy a trabajo repetitivo y que pasan a la revisión y a la relación con candidatos y clientes. No se descuenta el costo del proyecto ni se estima ingreso nuevo.</p></div></div>';
+  const f=n=>Math.round(n).toLocaleString("es-CO");
+  function calc(){
+    const a=+$("#n1").value,b=+$("#n2").value,c=+$("#n3").value,d=+$("#n4").value,e=+$("#n5").value;
+    $("#v1").textContent=a;$("#v2").textContent=b;$("#v3").textContent=c+" min";$("#v4").textContent=d+"%";$("#v5").textContent="$"+f(e);
+    const m=a*b*c*(d/100)/60;
+    $("#o1").textContent=f(m)+" h";$("#o2").textContent=f(m*12)+" h";$("#o3").textContent="$"+f(m*12*e);
+  }
+  ["n1","n2","n3","n4","n5"].forEach(i=>$("#"+i).addEventListener("input",calc));
+  calc();
+})();
+
+/* ================= ARQUITECTURA ================= */
+(function(){
+  const p=$("#p-arq");
+  const COL=[
+   ["Entradas",[["Portales de empleo","Postulaciones de Computrabajo, Elempleo, Magneto y otros. Cada uno entra por su vía: integración, correo o tarea asistida."],["LinkedIn","Sin integración abierta para publicar: el aviso queda listo y una persona lo publica."],["Contacto directo","Perfiles que aborda el consultor; se registran con su origen."],["Pedido del cliente","Correo o formulario con el pedido de la búsqueda."]]],
+   ["Orquestador",[["Captura","Recibe cada registro, anota origen y avisa si una vía deja de entregar."],["Candidato único","Normaliza el documento, lo controla y unifica duplicados."],["Puntaje y etapas","Aplica la rúbrica aprobada y mueve al candidato por etapas cuando el consultor decide."],["Vigilancia","Cada día a las 08:00 avisa qué tareas llevan más días de los acordados."]]],
+   ["LLM",[["Ficha de búsqueda","Lee el pedido y completa cargo, ciudad, experiencia, tope y criterios."],["Perfil y rúbrica","Redacta el perfil y propone criterios con su peso. Lo aprueba una persona."],["Lectura de CV","Marca palabras clave y años de experiencia para sostener el puntaje con motivos."]]],
+   ["Salidas",[["Base única","Un registro por persona con todas sus postulaciones y su historial."],["Correos","Avisos al consultor y a candidatos, con botones de decisión."],["Terna al cliente","Informe con los candidatos finalistas."],["Tablero","Embudo, días por etapa y tareas vencidas."]]]
+  ];
+  let h='<div class="kicker">§ Arquitectura</div><h2 class="stitle">Qué piezas hay y qué hace cada una</h2><p class="sdesc">Tocá un bloque para ver su detalle. Sin nombres de herramientas: lo que importa es el rol de cada pieza.</p><div class="ngrid">';
+  COL.forEach((c,ci)=>{h+='<div class="ncol"><div class="nh">'+c[0]+'</div>'+c[1].map((n,ni)=>'<button class="node" data-c="'+ci+'" data-n="'+ni+'"><b>'+n[0]+'</b></button>').join("")+'</div>'});
+  h+='</div><div class="res" id="adet"><span class="note">Elegí un bloque.</span></div><div class="sub">Reglas de diseño</div><ul class="cl"><li class="ck"><span class="bx">✓</span><span>El LLM ordena y propone; la persona decide cada avance y cada descarte.</span></li><li class="ck"><span class="bx">✓</span><span>Cada canal entra por la vía que permite, sin atajos que pongan en riesgo las cuentas.</span></li><li class="ck"><span class="bx">✓</span><span>Datos personales de candidatos solo en la base única, con acceso del equipo.</span></li><li class="ck"><span class="bx">✓</span><span>Todo evento queda registrado: se puede auditar por qué un candidato avanzó o no.</span></li></ul>';
+  p.innerHTML=h;
+  p.addEventListener("click",e=>{
+    const b=e.target.closest(".node");if(!b)return;
+    p.querySelectorAll(".node").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");
+    const n=COL[+b.dataset.c][1][+b.dataset.n];
+    $("#adet").innerHTML='<b>'+n[0]+'</b><p class="note" style="margin-top:6px">'+n[1]+'</p>';
+  });
+})();
+
+/* ================= HOJA DE RUTA ================= */
+(function(){
+  const p=$("#p-road");
+  const PHS=[
+   {n:"Fase 0",t:"Diagnóstico",w:[1,2],d:"Medimos cómo trabajan hoy: portales usados, volumen por búsqueda, tiempos por etapa y dónde se pierde tiempo.",a:["Mapa de portales y vías de captura","Línea de base de horas por búsqueda","Rúbricas de las 2 búsquedas piloto","Plan y alcance de la Fase 1"]},
+   {n:"Fase 1",t:"Captura y base única",w:[3,5],d:"Las postulaciones de todas las vías entran a una base única, sin duplicados ni documentos inválidos.",a:["Captura por canal con origen","Candidato único","Alerta si una vía no entrega","Tablero de entrada"]},
+   {n:"Fase 2",t:"Evaluación",w:[6,8],d:"El LLM propone perfil y rúbrica; el orquestador puntúa y deja motivos para que el consultor revise.",a:["Ficha y perfil con aprobación","Rúbrica por búsqueda","Puntaje con motivos","Revisión manual bajo umbral"]},
+   {n:"Fase 3",t:"Seguimiento y terna",w:[9,11],d:"Botones para avanzar o descartar, avisos a candidatos y armado automático del informe de terna.",a:["Etapas con un click","Correos a candidatos","Informe de terna","Publicación asistida en LinkedIn"]},
+   {n:"Fase 4",t:"Cierre y control",w:[12,13],d:"Cierre de búsquedas, retiro de avisos y vigilancia diaria de tareas vencidas.",a:["Cierre con resumen","Retiro de avisos","Vigilancia 08:00","Medición contra la línea de base"]}
+  ];
+  let h='<div class="kicker">§ Hoja de ruta</div><h2 class="stitle">13 semanas, con un diagnóstico primero</h2><p class="sdesc">Tocá una fase. Cada una termina con algo que el equipo ya usa. Los plazos se confirman en la Fase 0.</p><div class="gantt">';
+  for(let i=1;i<=13;i++)h+='<div class="wk">S'+i+'</div>';
+  PHS.forEach((f,i)=>{h+='<button class="gb" data-i="'+i+'" aria-selected="'+(i===0)+'" style="grid-column:'+f.w[0]+'/'+(f.w[1]+1)+'"><span class="pn">'+f.n+'</span><b>'+f.t+'</b><span>S'+f.w[0]+'–S'+f.w[1]+'</span></button>'});
+  h+='</div><div class="res" id="rdet"></div><div class="sub">Lo que se muestra hoy y lo que se construye</div><details class="ac" open><summary><span>Hoy, en esta demo</span></summary><div class="db">Una simulación del flujo completo con datos ficticios, y un prototipo del orquestador con la lógica de candidato único, puntaje y vigilancia probado con datos de ejemplo. <b>No hay conexión con portales ni correo reales.</b></div></details><details class="ac"><summary><span>Se construye en el proyecto</span></summary><div class="db">Conexión con los portales de Esfera Latam, ficha y rúbrica con LLM, correos a candidatos y clientes, informe de terna, publicación asistida y vigilancia diaria. El alcance exacto se define después del diagnóstico.</div></details><details class="ac"><summary><span>Cómo arrancamos</span></summary><div class="db">Un piloto acotado: una o dos búsquedas reales, medidas contra la línea de base. Si el alcance parece grande, se achica el alcance.</div></details>';
+  p.innerHTML=h;
+  function show(i){
+    const f=PHS[i];
+    p.querySelectorAll(".gb").forEach(b=>b.setAttribute("aria-selected",+b.dataset.i===i?"true":"false"));
+    $("#rdet").innerHTML='<b>'+f.n+' · '+f.t+'</b><p class="note" style="margin:6px 0 0">'+f.d+'</p><div class="f4">'+f.a.map((x,k)=>'<div><h4>Entregable '+(k+1)+'</h4>'+x+'</div>').join("")+'</div>';
+  }
+  p.addEventListener("click",e=>{const b=e.target.closest(".gb");if(b)show(+b.dataset.i)});
+  show(0);
+})();
+
+/* ---- URL ---- */
+const qs=new URLSearchParams(location.search),tt=qs.get("tab");
+openTab(TABS.some(t=>t.id===tt)?tt:"tour");
+})();
+</script>
+</body>
+</html>
