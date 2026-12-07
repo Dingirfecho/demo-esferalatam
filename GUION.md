@@ -33,7 +33,7 @@ Dejalo correr, pausá cuando haga falta.
 
 ## 3. Simulador: que lo maneje Gabriel (6 min) · pestaña Simulador E2E
 Ofrecele el mouse (o compartí control). Guialo:
-1. **Que el LLM arme la ficha** → **Aprobar perfil y rúbrica**.
+1. Que Gabriel **dicte (🎤) o escriba su propio pedido** (o usá un ejemplo) → **Que el LLM arme la ficha** → quitá algún criterio con × si querés → **Aprobar perfil y rúbrica**. Los puntajes salen de su pedido.
 2. **Publicar** (canales automáticos) y **Marcar publicado** en LinkedIn. Comentario: "esto es lo que hace una persona en 5 minutos".
 3. **Dejar correr 3 días** → **Que el orquestador normalice, unifique y puntúe**. Señalá el duplicado de Andrés y el documento inválido de Julián.
 4. En el tablero: **Preseleccionar** a Laura y Sofía, mirá el correo que saldría; **A entrevista**; **A terna**.
@@ -51,6 +51,8 @@ Cargá lo que respondió Gabriel en el diagnóstico (búsquedas por mes, postula
 - 13 semanas por fases; cada una termina con algo que el equipo ya usa.
 - Propuesta: **piloto acotado con 1 o 2 búsquedas reales**, medido contra la línea de base.
 - Cierre: "Si te sirve, te mando mañana una propuesta de 1 página con el alcance del piloto. ¿Agendamos 15 minutos para revisarla esta semana?"
+
+Debajo de cada pestaña hay un panel **Cómo se ejecuta**: nodo por nodo, con los datos que cargó. Arriba, **Abrir escenario ↗** lleva al escenario en el orquestador (necesita tu sesión abierta). El dictado funciona en Chrome con el micrófono permitido.
 
 ## Pestañas de reserva (si preguntan)
 - **Candidato único**: "¿qué pasa si la cédula viene mal?" → probá "A12-345" y "12345".

@@ -252,6 +252,18 @@ details.ac .db b{color:var(--ink)}
 .gb b{display:block;font-size:13px;font-weight:600;margin:3px 0}
 .gb span{font-size:11px;opacity:.75}
 @media (max-width:900px){.gantt{grid-template-columns:repeat(13,minmax(34px,1fr));overflow-x:auto}.gb{padding:8px}.gb b{font-size:11px}.gb span{display:none}}
+
+/* ---- pedido, escenario, ejecución ---- */
+textarea{font:inherit;font-size:13px;border:2px solid var(--ink);background:var(--paper);padding:9px 10px;color:var(--ink);border-radius:0;width:100%;resize:vertical;line-height:1.55}
+textarea:focus{border-color:var(--accent);outline:none}
+.scn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px;padding:8px 12px;border:2px solid var(--ink);background:var(--paper)}
+.scn .note{flex:1;min-width:220px;font-size:11px}
+.scn a.btn{text-decoration:none;display:inline-block}
+.nd.pl{border-style:dashed}
+.nd.run{outline:3px solid var(--accent);outline-offset:1px}
+.exe .flow{margin-bottom:10px}
+.kw{display:inline-flex;gap:6px;align-items:center;margin:0 6px 6px 0}
+.rec{background:var(--accent)!important;color:var(--paper)!important;border-color:var(--accent)!important}
 </style>
 </head>
 <body>
@@ -267,13 +279,14 @@ details.ac .db b{color:var(--ink)}
 
   <div class="kicker" style="margin-top:36px">§ Embudo de reclutamiento · una búsqueda de headhunting</div>
   <h1>Del pedido del cliente a la contratación, <span class="acc">sin copiar y pegar/</span></h1>
-  <p class="lead">Primero un recorrido de una búsqueda de principio a fin (1:30 min). Después, un simulador donde hacés de consultor/a: recibís el pedido, publicás, revisás postulaciones, armás la terna y cerrás la búsqueda. Y una pestaña por tema para bajar al detalle: candidato único, puntaje, el número, arquitectura y hoja de ruta.</p>
+  <p class="lead">Primero un recorrido de una búsqueda de principio a fin (1:30 min). Después, un simulador donde hacés de consultor/a: escribís o dictás el pedido del cliente, publicás, revisás postulaciones, armás la terna y cerrás la búsqueda. Y una pestaña por tema para bajar al detalle: candidato único, puntaje, el número, arquitectura y hoja de ruta.</p>
 
   <div class="sim"><span class="dot">●</span><span><b>Simulación ilustrativa.</b> Los nombres, cifras y mensajes son ficticios y no hay conexión con sistemas reales. Sirve para mostrar el flujo y los puntos donde una persona decide. Los portales y sistemas definitivos se confirman en Fase 0.</span></div>
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="Secciones"></nav>
 
   <section id="tab-tour" class="tabp on">
+  <div id="scn-tour"></div>
   <div class="main">
     <aside class="side">
       <div class="phead"><span>Etapas</span><span class="r" id="stepcount">01 / 08</span></div>
@@ -595,9 +608,10 @@ requestAnimationFrame(ts=>{last=ts;tick(ts)});
 (function(){
 "use strict";
 const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const TABS=[
  {id:"tour",l:"Recorrido",s:"1:30"},
- {id:"sim",l:"Simulador E2E",s:"vos decidís"},
+ {id:"sim",l:"Simulador E2E",s:"dictá o escribí"},
  {id:"dedup",l:"Candidato único"},
  {id:"score",l:"Puntaje"},
  {id:"num",l:"El número"},
@@ -608,7 +622,7 @@ const tabsEl=$("#tabs");
 function openTab(id){
   TABS.forEach(t=>{
     $("#tab-"+t.id).classList.toggle("on",t.id===id);
-    const b=tabsEl.querySelector('[data-t="'+t.id+'"]');b.setAttribute("aria-selected",t.id===id?"true":"false");
+    tabsEl.querySelector('[data-t="'+t.id+'"]').setAttribute("aria-selected",t.id===id?"true":"false");
   });
   if(id!=="tour"&&window.__tourPause)window.__tourPause();
 }
@@ -619,52 +633,163 @@ TABS.forEach(t=>{
   tabsEl.appendChild(b);
 });
 
+/* ---------- link al escenario ---------- */
+const SCN="https://fedeandino.app.n8n.cloud/workflow/BDcNKhSB8TlPuueS";
+const SCNTXT={
+ tour:"Escenario completo: 4 disparadores y 25 nodos.",
+ sim:"Nodos: Postulacion recibida (webhook) · Validar, deduplicar y puntuar · Guardar candidatos en la tabla · Decision del consultor (link del mail) · Actualizar etapa en la tabla · Armar / Enviar aviso del paso · Vigilancia diaria · Buscar / Enviar tareas vencidas. La ficha con LLM y la publicación en canales se construyen en el proyecto.",
+ dedup:"Nodos: Postulacion recibida (webhook) · Leer candidatos ya registrados · Validar, deduplicar y puntuar (normalizar, validar, buscar duplicado) · Guardar candidatos en la tabla.",
+ score:"Nodos: Configuracion (vacante, tope, criterios) · Validar, deduplicar y puntuar (puntaje).",
+ num:"Es un cálculo de la demo. Las horas reales se miden en la Fase 0 con el escenario andando.",
+ arq:"Todo el escenario: 4 disparadores, 25 nodos.",
+ road:"El escenario actual es el prototipo de las fases 1 a 4."
+};
+function scn(tab){return '<div class="scn"><span class="chip k">Escenario</span><a class="btn sm" href="'+SCN+'" target="_blank" rel="noopener">Abrir escenario ↗</a><span class="note">'+SCNTXT[tab]+' <span style="color:var(--ink3)">(se abre con sesión en el orquestador)</span></span></div>'}
+$("#scn-tour").innerHTML=scn("tour");
+
+/* ---------- panel “cómo se ejecuta” ---------- */
+function mkExec(el){
+  el.innerHTML='<div class="exe"><div class="flow" data-f></div><div class="evl" data-l><span class="t">Todavía no se ejecutó nada: accioná algo de esta pestaña y mirá nodo por nodo.</span></div><p class="note" style="margin-top:8px"><span class="nd" style="padding:1px 6px;font-size:10px">sólido</span> nodo que ya está en el escenario · <span class="nd pl" style="padding:1px 6px;font-size:10px">punteado</span> se construye en el proyecto o es un cálculo de la demo. La ejecución se simula en el navegador con tus datos.</p></div>';
+  let tok=0;
+  return {run(nodes,ms){
+    const my=++tok,f=el.querySelector("[data-f]"),l=el.querySelector("[data-l]"),d=ms||520;
+    f.innerHTML=nodes.map((n,i)=>(i?'<span class="ar"></span>':'')+'<span class="nd'+(n.p?' pl':'')+'" data-i="'+i+'">'+n.n+'</span>').join("");
+    l.innerHTML="";
+    nodes.forEach((n,i)=>setTimeout(()=>{
+      if(my!==tok)return;
+      const c=f.querySelector('[data-i="'+i+'"]');
+      f.querySelectorAll(".nd").forEach(x=>x.classList.remove("run"));
+      c.classList.add("on","run");
+      l.insertAdjacentHTML("beforeend",'<div><span class="t">'+String(i+1).padStart(2,"0")+'</span> <span class="g">'+n.n+'</span> '+n.o+'</div>');
+      l.scrollTop=l.scrollHeight;
+      if(n.cb)n.cb();
+      if(i===nodes.length-1)setTimeout(()=>c.classList.remove("run"),450);
+    },i*d));
+  }};
+}
+const debounce=(fn,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
+
 /* ================= SIMULADOR E2E ================= */
 const STG=["Postulado","Preseleccionado","Entrevista","Terna al cliente","Contratado","Descartado"];
 const SLA={"Postulado":2,"Preseleccionado":3,"Entrevista":5,"Terna al cliente":5};
 const PH=["Pedido","Perfil","Publicación","Postulaciones","Seguimiento"];
-let sim;
-function simReset(){
-  sim={ph:0,day:0,ev:[],mail:null,ch:{c:0,l:0},proc:false,hired:null,
-   cands:[
-    {id:"l",n:"Laura Gómez",sc:100,st:0,d:0,note:"Computrabajo · 6 años · Bogotá",ask:"$8.500.000"},
-    {id:"s",n:"Sofía Vargas",sc:90,st:0,d:0,note:"LinkedIn · 8 años · Bogotá",ask:"$9.500.000"},
-    {id:"c",n:"Camilo Restrepo",sc:80,st:0,d:0,note:"Contacto directo · 10 años",ask:"$10.200.000"},
-    {id:"a",n:"Andrés Cardona",sc:65,st:0,d:0,note:"2 postulaciones unificadas · Medellín",ask:"$7.000.000"},
-    {id:"j",n:"Julián Torres",sc:0,st:5,d:0,note:"Documento no válido (A12-345)",ask:"—"}
-   ]};
+const EJ1="Necesitamos un/a Gerente Comercial para Bogotá. Buscamos experiencia en retail y a cargo de equipos de ventas, con foco en cumplimiento de metas y gestión comercial. 5 años de experiencia. Aspiración salarial máxima: $9.000.000 COP.";
+const EJ2="Buscamos un/a Director de Operaciones para Medellín, con 8 años de experiencia en logística y liderazgo de equipos. Necesitamos a alguien que maneje presupuesto y operaciones de varias plantas. Aspiración salarial máxima: 14 millones.";
+const VOC=[["ventas",/ventas?/i],["gestión comercial",/gesti[oó]n comercial/i],["equipos",/equipos?/i],["retail",/retail/i],["metas",/metas?\b|cumplimiento/i],["marketing",/marketing|mercadeo/i],["finanzas",/finanzas|financier/i],["logística",/log[ií]stica/i],["operaciones",/operaciones/i],["tecnología",/tecnolog[ií]a|software/i],["liderazgo",/liderazgo|liderar/i],["cuentas clave",/cuentas clave|key account/i],["e-commerce",/e-?commerce|comercio electr[oó]nico/i],["presupuesto",/presupuesto/i],["compras",/compras/i],["consumo masivo",/consumo masivo/i]];
+const CITIES=["Bogotá","Medellín","Cali","Barranquilla","Bucaramanga","Cartagena","Pereira"];
+const noacc=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"");
+function parsePedido(tx){
+  const toks=tx.split(/[\s,.;:()]+/).filter(Boolean);
+  const T=/^(gerente|director|directora|jefe|jefa|analista|coordinador|coordinadora|ejecutivo|ejecutiva|líder|lider|especialista|supervisor|supervisora|asistente)$/i;
+  const STOP=new Set(["para","en","con","que","a","y","al","por","e","o","un","una","el","la","los","las","busco","buscamos","necesitamos"]);
+  const cityset=new Set(CITIES.map(c=>noacc(c).toLowerCase()));
+  let cargo="";
+  for(let i=0;i<toks.length&&!cargo;i++){
+    if(!T.test(toks[i]))continue;
+    const out=[toks[i]];let n=0,j=i+1;
+    while(j<toks.length&&n<3){
+      const w=toks[j],lw=noacc(w).toLowerCase();
+      if(STOP.has(lw)||cityset.has(lw)||/^[0-9$]/.test(w))break;
+      out.push(w);if(lw!=="de"&&lw!=="del")n++;j++;
+    }
+    while(out.length>1&&/^(de|del)$/i.test(out[out.length-1]))out.pop();
+    cargo=out.map(w=>/^(de|del)$/i.test(w)?w.toLowerCase():w[0].toUpperCase()+w.slice(1).toLowerCase()).join(" ");
+  }
+  if(!cargo)cargo="Cargo a definir";
+  const nt=noacc(tx).toLowerCase();
+  let ciudad="Bogotá",found=false;
+  CITIES.forEach(c=>{if(!found&&nt.indexOf(noacc(c).toLowerCase())>=0){ciudad=c;found=true}});
+  const my=tx.match(/(\d{1,2})\s*(\+|años|anos)/i);
+  const y=my?+my[1]:5;
+  let tope=0;
+  const re=/\$?\s*(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(millones|millón|millon|M\b)?/gi;let m;
+  while((m=re.exec(tx))){
+    const after=tx.slice(re.lastIndex,re.lastIndex+8).toLowerCase();
+    if(/^\s*(años|anos|\+)/.test(after))continue;
+    let v;
+    if(m[2])v=parseFloat(m[1].replace(",","."))*1e6;
+    else if(/^\d{1,3}([.,]\d{3})+$/.test(m[1]))v=+m[1].replace(/[.,]/g,"");
+    else v=+m[1];
+    if(v>=1e6){tope=v;break}
+  }
+  const defTope=!tope;if(!tope)tope=9000000;
+  const kw=[];VOC.forEach(v=>{if(v[1].test(tx))kw.push(v[0])});
+  let sugerido=false;
+  ["liderazgo","metas","equipos"].forEach(d=>{if(kw.length<3&&kw.indexOf(d)<0){kw.push(d);sugerido=true}});
+  return {cargo:cargo,ciudad:ciudad,y:y,tope:tope,defTope:defTope,kw:kw.slice(0,6),sugerido:sugerido};
 }
+const money=n=>"$"+Math.round(n).toLocaleString("es-CO");
+function rx(name){const v=VOC.find(x=>x[0]===name);return v?v[1]:new RegExp(name,"i")}
+function buildCands(f){
+  const k=f.kw,pick=ix=>ix.filter(i=>i<k.length).map(i=>k[i]);
+  const oc=f.ciudad==="Medellín"?"Bogotá":"Medellín";
+  const r=n=>Math.round(n/100000)*100000;
+  const base=[
+   {id:"l",n:"Laura Gómez",o:"Computrabajo",y:f.y+1,c:f.ciudad,s:r(f.tope*.944),kw:k.slice()},
+   {id:"s",n:"Sofía Vargas",o:"LinkedIn",y:f.y+3,c:f.ciudad,s:r(f.tope*1.056),kw:pick([1,2,3,4,5])},
+   {id:"c",n:"Camilo Restrepo",o:"Contacto directo",y:f.y+5,c:f.ciudad,s:r(f.tope*1.133),kw:pick([0,1,2])},
+   {id:"a",n:"Andrés Cardona",o:"LinkedIn + Elempleo",y:Math.max(1,f.y-1),c:oc,s:r(f.tope*.778),kw:pick([0,3,4])}
+  ];
+  return base.map(c=>{
+    const hit=c.kw.length,kp=Math.round(Math.min(1,hit/Math.min(4,k.length))*40);
+    const yp=c.y>=f.y?25:c.y>=f.y*0.4?15:c.y>=1?8:0;
+    const cp=c.c===f.ciudad?15:0;
+    const sp=c.s<=f.tope?20:c.s<=f.tope*1.2?10:0;
+    return {id:c.id,n:c.n,sc:kp+yp+cp+sp,st:0,d:0,o:c.o,note:c.o+" · "+c.y+" años · "+c.c+" · "+hit+" de "+k.length+" criterios",ask:money(c.s),pts:[kp,yp,cp,sp]};
+  }).concat([{id:"j",n:"Julián Torres",sc:0,st:5,d:0,o:"Magneto",note:"Documento no válido (A12-345)",ask:"—",pts:[0,0,0,0]}]);
+}
+let sim,rec=null,simExe;
+function simReset(){sim={ph:0,day:0,ev:[],mail:null,ch:{c:0,l:0},proc:false,hired:null,pedido:"",err:"",f:null,cands:[]}}
 function log(tag,msg){sim.ev.push('<span class="t">D'+sim.day+'</span> <span class="g">'+tag.padEnd(7," ")+'</span> '+msg)}
 function overdue(c){return c.st<4&&SLA[STG[c.st]]!==undefined&&c.d>SLA[STG[c.st]]}
-function first(n){return n.split(" ")[0]}
+const first=n=>n.split(" ")[0];
 function mailFor(kind,c){
-  if(kind==="pre")return {to:c.n,subj:"Avanzaste en la búsqueda · Gerente Comercial",body:"Hola "+first(c.n)+", revisamos tu perfil y queremos avanzar. En los próximos días te escribimos para coordinar."};
+  const cargo=sim.f.cargo;
+  if(kind==="pre")return {to:c.n,subj:"Avanzaste en la búsqueda · "+cargo,body:"Hola "+first(c.n)+", revisamos tu perfil y queremos avanzar. En los próximos días te escribimos para coordinar."};
   if(kind==="ent")return {to:c.n,subj:"Te proponemos una entrevista",body:"Hola "+first(c.n)+", nos gustaría entrevistarte. Respondé este correo con dos horarios que te sirvan."};
-  if(kind==="ter")return {to:"Cliente (confidencial)",subj:"Terna · Gerente Comercial",body:"Adjuntamos el informe con la terna de la búsqueda. Quedamos atentos a tu elección."};
+  if(kind==="ter")return {to:"Cliente (confidencial)",subj:"Terna · "+cargo,body:"Adjuntamos el informe con la terna de la búsqueda. Quedamos atentos a tu elección."};
   if(kind==="des")return {to:c.n,subj:"Sobre tu postulación",body:"Hola "+first(c.n)+", gracias por postularte. En esta búsqueda seguimos con otros perfiles y guardamos el tuyo para próximas oportunidades."};
-  if(kind==="con")return {to:"Cliente · consultor/a",subj:"Cierre de búsqueda · Gerente Comercial",body:"El cliente eligió a "+c.n+". Búsqueda cerrada y avisos retirados de los canales."};
+  if(kind==="con")return {to:"Cliente · consultor/a",subj:"Cierre de búsqueda · "+cargo,body:"El cliente eligió a "+c.n+". Búsqueda cerrada y avisos retirados de los canales."};
 }
-function setMail(kind,c){sim.mail=mailFor(kind,c)}
+function setMic(on){const b=$("#mic");if(b){b.classList.toggle("rec",on);b.textContent=on?"■ Detener dictado":"🎤 Dictar el pedido"}}
+function micToggle(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,st=$("#micst");
+  if(!SR){st.textContent="Este navegador no tiene dictado. Probá en Chrome, o escribí (también sirve el dictado del teclado del celular).";return}
+  if(rec){rec.stop();return}
+  const ta=$("#ped"),base=ta.value.trim();let fin="";
+  rec=new SR();rec.lang="es-CO";rec.interimResults=true;rec.continuous=true;
+  rec.onresult=ev=>{let it="";for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)fin+=r[0].transcript+" ";else it+=r[0].transcript}
+    const v=(base?base+" ":"")+fin+it;ta.value=v;sim.pedido=v};
+  rec.onend=()=>{rec=null;setMic(false);st.textContent="Dictado detenido. Podés corregir el texto."};
+  rec.onerror=ev=>{st.textContent="No se pudo usar el micrófono ("+ev.error+"). Revisá el permiso del navegador o escribí el pedido."};
+  try{rec.start();setMic(true);st.textContent="Escuchando… hablá como si le contaras la búsqueda a un colega."}catch(e){rec=null}
+}
 function renderSim(){
-  const p=$("#p-sim");
-  let h='<div class="kicker">§ Simulador · vos sos el/la consultor/a</div><h2 class="stitle">Llevá una búsqueda de principio a fin</h2><p class="sdesc">Cada paso lo disparás vos. El orquestador y el LLM preparan; la persona decide. Podés reiniciar cuando quieras.</p>';
+  if(rec&&sim.ph!==0){try{rec.stop()}catch(e){}}
+  const p=$("#simmain"),f=sim.f;
+  let h='<div class="kicker">§ Simulador · vos sos el/la consultor/a</div><h2 class="stitle">Llevá una búsqueda de principio a fin</h2><p class="sdesc">Cada paso lo disparás vos, con el pedido que quieras. El orquestador y el LLM preparan; la persona decide. Abajo ves cómo se ejecuta cada paso, nodo por nodo.</p>';
   h+='<div class="btnrow">'+PH.map((x,i)=>'<span class="chip '+(i<sim.ph?'ok':i===sim.ph?'k':'')+'">'+(i+1)+' · '+x+'</span>').join("")+'<button class="btn sm" data-act="reset" style="margin-left:auto">Reiniciar</button></div>';
   if(sim.ph===0){
-    h+='<div class="mail"><div class="mh"><b>De:</b> Cliente retail (confidencial)<br><b>Asunto:</b> Búsqueda · Gerente Comercial</div><div class="mb">Necesitamos un/a Gerente Comercial para Bogotá. Buscamos experiencia en retail y a cargo de equipos de ventas, con foco en cumplimiento de metas. Aspiración salarial máxima: $9.000.000 COP.</div></div><div class="btnrow" style="margin-top:14px"><button class="btn pri" data-act="ficha">Que el LLM arme la ficha →</button></div>';
+    h+='<label class="lbl" for="ped">Pedido del cliente: escribilo o dictalo</label><textarea id="ped" rows="5" placeholder="Ej: Necesitamos un/a Gerente Comercial para Bogotá, con 5 años de experiencia en retail y equipos de ventas. Aspiración salarial máxima: $9.000.000.">'+esc(sim.pedido)+'</textarea>';
+    h+='<div class="btnrow" style="margin-top:10px"><button class="btn" id="mic" data-act="mic">🎤 Dictar el pedido</button><button class="btn sm" data-act="ej1">Ejemplo 1: Gerente Comercial</button><button class="btn sm" data-act="ej2">Ejemplo 2: Director de Operaciones</button></div><p class="note" id="micst" style="min-height:18px">'+esc(sim.err)+'</p>';
+    h+='<div class="btnrow" style="margin-top:8px"><button class="btn pri" data-act="ficha">Que el LLM arme la ficha →</button></div><p class="note">En esta demo la extracción de la ficha se simula con reglas sobre tu texto (cargo, ciudad, años, tope y criterios). En el proyecto la hace el LLM.</p>';
   } else if(sim.ph===1){
-    h+='<div class="grid2"><div class="cd"><div class="ch"><span>Ficha · LLM</span><span class="acc">Borrador</span></div><div class="cb"><div class="row"><span class="k">Cargo</span><span>Gerente Comercial</span></div><div class="row"><span class="k">Ciudad</span><span>Bogotá</span></div><div class="row"><span class="k">Experiencia</span><span>5 años o más</span></div><div class="row"><span class="k">Tope</span><span>$9.000.000</span></div><div class="row"><span class="k">Criterios</span><span>ventas · gestión comercial · equipos · retail · metas</span></div></div></div><div class="cd"><div class="ch"><span>Rúbrica propuesta</span><span>100</span></div><div class="cb"><div class="row"><span>Palabras clave</span><span class="chip">40</span></div><div class="row"><span>Experiencia</span><span class="chip">25</span></div><div class="row"><span>Ciudad</span><span class="chip">15</span></div><div class="row"><span>Aspiración salarial</span><span class="chip">20</span></div></div></div></div><div class="btnrow" style="margin-top:14px"><button class="btn pri" data-act="aprobar">Aprobar perfil y rúbrica →</button></div>';
+    h+='<div class="grid2"><div class="cd"><div class="ch"><span>Ficha · LLM</span><span class="acc">Borrador · editable</span></div><div class="cb"><div class="row"><span class="k">Cargo</span><span>'+esc(f.cargo)+'</span></div><div class="row"><span class="k">Ciudad</span><span>'+f.ciudad+'</span></div><div class="row"><span class="k">Experiencia</span><span>'+f.y+' años o más</span></div><div class="row"><span class="k">Tope salarial</span><span>'+money(f.tope)+(f.defTope?' <span class="chip wr">sugerido</span>':'')+'</span></div><div class="row" style="align-items:flex-start"><span class="k">Criterios</span><span style="text-align:right">'+f.kw.map((k,i)=>'<span class="kw"><span class="chip">'+k+'</span><button class="btn sm" data-act="kwx" data-i="'+i+'" title="Quitar criterio" aria-label="Quitar '+k+'">×</button></span>').join("")+(f.sugerido?'<br><span class="chip wr">algunos criterios sugeridos</span>':'')+'</span></div></div></div><div class="cd"><div class="ch"><span>Rúbrica propuesta</span><span>100</span></div><div class="cb"><div class="row"><span>Palabras clave ('+f.kw.length+')</span><span class="chip">40</span></div><div class="row"><span>Experiencia (≥ '+f.y+' años)</span><span class="chip">25</span></div><div class="row"><span>Ciudad ('+f.ciudad+')</span><span class="chip">15</span></div><div class="row"><span>Aspiración (≤ '+money(f.tope)+')</span><span class="chip">20</span></div></div></div></div><p class="note" style="margin-top:8px">Quitá criterios con la × si el LLM sobreinterpretó. Después aprobás.</p><div class="btnrow" style="margin-top:10px"><button class="btn pri" data-act="aprobar">Aprobar perfil y rúbrica →</button></div>';
   } else if(sim.ph===2){
     const auto=sim.ch.c,li=sim.ch.l;
-    h+='<div class="cd"><div class="ch"><span>Canales de BUS-0101</span><span>'+(auto&&li?"Todo publicado":"Pendiente")+'</span></div><table><tbody>';
+    h+='<div class="cd"><div class="ch"><span>Canales de BUS-0101 · '+esc(f.cargo)+'</span><span>'+(auto&&li?"Todo publicado":"Pendiente")+'</span></div><table><tbody>';
     h+='<tr><td>Computrabajo · Elempleo · Magneto</td><td><span class="chip bl">Automática</span></td><td>'+(auto?'<span class="chip ok">Publicado</span>':'<button class="btn sm" data-act="pubauto">Publicar</button>')+'</td></tr>';
     h+='<tr><td>LinkedIn (solo panel)</td><td><span class="chip ac">Asistida</span></td><td>'+(li?'<span class="chip ok">Publicado</span>':'<button class="btn sm" data-act="publi">Marcar publicado</button>')+'</td></tr></tbody></table></div>';
     h+='<p class="note" style="margin-top:10px">LinkedIn no ofrece integración para esto: el orquestador deja el aviso listo y una persona lo publica en minutos.</p>';
     if(auto&&li)h+='<div class="btnrow" style="margin-top:14px"><button class="btn pri" data-act="llegan">Dejar correr 3 días: llegan postulaciones →</button></div>';
   } else if(sim.ph===3){
     h+='<div class="cd"><div class="ch"><span>Entrada · 6 registros</span><span class="acc">'+(sim.proc?"Procesados":"Sin procesar")+'</span></div><table><thead><tr><th>Candidato/a</th><th>Origen</th><th>Documento</th>'+(sim.proc?'<th>Resultado</th>':'')+'</tr></thead><tbody>';
-    const R=[["Laura Gómez","Computrabajo","1.020.345.678","Válido · 100"],["Andrés Cardona","LinkedIn","79.456.123","Válido · 65"],["Andrés Cardona","Elempleo","79456123","Duplicado unificado"],["Julián Torres","Magneto","A12-345","Descartado · documento inválido"],["Sofía Vargas","LinkedIn","52.789.456","Válido · 90"],["Camilo Restrepo","Contacto directo","80.123.456","Válido · 80"]];
+    const sc={};sim.cands.forEach(c=>sc[c.id]=c.sc);
+    const R=[["Laura Gómez","Computrabajo","1.020.345.678","Válido · "+sc.l],["Andrés Cardona","LinkedIn","79.456.123","Válido · "+sc.a],["Andrés Cardona","Elempleo","79456123","Duplicado unificado"],["Julián Torres","Magneto","A12-345","Descartado · documento inválido"],["Sofía Vargas","LinkedIn","52.789.456","Válido · "+sc.s],["Camilo Restrepo","Contacto directo","80.123.456","Válido · "+sc.c]];
     R.forEach(r=>{h+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td>'+(sim.proc?'<td><span class="chip '+(r[3].indexOf("Válido")===0?'ok':r[3].indexOf("Dup")===0?'':'wr')+'">'+r[3]+'</span></td>':'')+'</tr>'});
-    h+='</tbody></table></div><div class="btnrow" style="margin-top:14px">'+(sim.proc?'<button class="btn pri" data-act="tablero">Ver tablero de seguimiento →</button>':'<button class="btn pri" data-act="proc">Que el orquestador normalice, unifique y puntúe</button>')+'</div>';
+    h+='</tbody></table></div>';
+    if(sim.proc)h+='<p class="note" style="margin-top:10px">Los puntajes salen de <b>tu</b> rúbrica: '+f.kw.length+' criterios, ≥ '+f.y+' años, '+f.ciudad+' y tope '+money(f.tope)+'.</p>';
+    h+='<div class="btnrow" style="margin-top:14px">'+(sim.proc?'<button class="btn pri" data-act="tablero">Ver tablero de seguimiento →</button>':'<button class="btn pri" data-act="proc">Que el orquestador normalice, unifique y puntúe</button>')+'</div>';
   } else {
     const act=sim.cands.filter(c=>c.st<4).length,ter=sim.cands.filter(c=>c.st===3).length,od=sim.cands.filter(overdue).length;
     h+='<div class="mets"><div><div class="v">'+sim.day+'</div><div class="l">Día simulado</div></div><div><div class="v">'+act+'</div><div class="l">Candidatos activos</div></div><div><div class="v">'+ter+'</div><div class="l">En terna</div></div><div><div class="v" style="color:'+(od?'var(--accent)':'inherit')+'">'+od+'</div><div class="l">Tareas vencidas</div></div></div>';
@@ -693,59 +818,99 @@ function renderSim(){
       h+='<div class="res"><span class="chip ok">Búsqueda cerrada</span> Contratado/a: <b>'+hc.n+'</b> · avisos retirados de los canales · resumen enviado al cliente.</div>';
     }
     if(sim.mail){
-      h+='<div class="sub">Correo que saldría (plantilla propuesta)</div><div class="mail"><div class="mh"><b>Para:</b> '+sim.mail.to+'<br><b>Asunto:</b> '+sim.mail.subj+'</div><div class="mb">'+sim.mail.body+'</div><div class="mf">Se envía cuando el consultor hace click; el texto se ajusta con ustedes en Fase 0.</div></div>';
+      h+='<div class="sub">Correo que saldría (plantilla propuesta)</div><div class="mail"><div class="mh"><b>Para:</b> '+esc(sim.mail.to)+'<br><b>Asunto:</b> '+esc(sim.mail.subj)+'</div><div class="mb">'+esc(sim.mail.body)+'</div><div class="mf">Se envía cuando el consultor hace click; el texto se ajusta con ustedes en Fase 0.</div></div>';
     }
   }
   h+='<div class="sub">Registro de eventos</div><div class="evl" id="evl">'+(sim.ev.length?sim.ev.join("<br>"):'<span class="t">Todavía sin eventos.</span>')+'</div>';
   p.innerHTML=h;
   const e=$("#evl");if(e)e.scrollTop=e.scrollHeight;
 }
+function nodesFor(a,c){
+  const f=sim.f;
+  switch(a){
+   case"ficha":return[{n:"Pedido del cliente (correo / formulario)",p:1,o:sim.pedido.length+" caracteres recibidos"},{n:"LLM · extraer ficha",p:1,o:esc(f.cargo)+" · "+f.ciudad+" · "+f.y+" años · tope "+money(f.tope)+" · "+f.kw.length+" criterios"},{n:"Crear búsqueda",p:1,o:"BUS-0101 creada · pendiente de aprobación"}];
+   case"aprobar":return[{n:"Aprobación del consultor",p:1,o:"perfil y rúbrica aprobados"},{n:"Guardar rúbrica",p:1,o:"40 palabras clave · 25 experiencia · 15 ciudad · 20 salario"}];
+   case"pubauto":return[{n:"Publicar en Computrabajo",p:1,o:"aviso publicado"},{n:"Publicar en Elempleo",p:1,o:"aviso publicado"},{n:"Publicar en Magneto",p:1,o:"aviso publicado"},{n:"Registrar enlaces y origen",p:1,o:"3 enlaces guardados"}];
+   case"publi":return[{n:"Tarea asistida · LinkedIn",p:1,o:"aviso copiado y publicado por una persona"},{n:"Registrar enlace",p:1,o:"enlace y etiqueta de origen guardados"}];
+   case"llegan":return[1,2,3,4,5,6].map(i=>({n:i===1?"Postulacion recibida (webhook)":"Postulacion "+i,o:["","Laura Gómez · Computrabajo","Andrés Cardona · LinkedIn","Andrés Cardona · Elempleo","Julián Torres · Magneto","Sofía Vargas · LinkedIn","Camilo Restrepo · contacto directo"][i]}));
+   case"proc":return[{n:"Validar, deduplicar y puntuar · normalizar",o:"79.456.123 → 79456123 · 79456123 → 79456123 · A12-345 → A12345"},{n:"Validar, deduplicar y puntuar · validar",o:"A12345 contiene letras → descartado con motivo; resto: 6–10 cifras, válido"},{n:"Leer candidatos ya registrados",o:"base vacía · 0 coincidencias previas"},{n:"Validar, deduplicar y puntuar · duplicados",o:"mismo documento 79456123 → 1 candidato, 2 postulaciones"},{n:"Validar, deduplicar y puntuar · puntaje",o:sim.cands.filter(x=>x.sc).map(x=>first(x.n)+" "+x.sc).join(" · ")},{n:"Guardar candidatos en la tabla",o:"4 candidatos guardados"}];
+   case"tablero":return[{n:"Armar resumen para RR.HH.",o:"4 candidatos ordenados por puntaje"},{n:"Enviar resumen a RR.HH.",o:"correo con botones Preseleccionar / Descartar"}];
+   case"adv":return[{n:"Decision del consultor (link del mail)",o:"click: "+c.n+" → "+STG[c.st]},{n:"Actualizar etapa en la tabla",o:"etapa = "+STG[c.st]+" · días en etapa = 0"},{n:"Armar aviso del paso",o:c.st===3?"informe de terna actualizado":"plantilla para "+first(c.n)},{n:"Enviar aviso del paso",o:"correo listo para enviar"}];
+   case"des":return[{n:"Decision del consultor (link del mail)",o:"click: descartar "+c.n},{n:"Actualizar etapa en la tabla",o:"etapa = Descartado"},{n:"Armar aviso del paso",o:"respuesta cortés preparada"},{n:"Enviar aviso del paso",o:"correo listo para enviar"}];
+   case"hire":return[{n:"Decision del consultor (link del mail)",o:"el cliente eligió a "+c.n},{n:"Actualizar etapa en la tabla",o:"etapa = Contratado · búsqueda cerrada"},{n:"Retirar avisos de los canales",p:1,o:"4 canales"},{n:"Enviar aviso del paso",o:"resumen de cierre al cliente"}];
+   case"dias":{const o=sim.cands.filter(overdue);return[{n:"Vigilancia diaria",o:"08:00 · día simulado "+sim.day},{n:"Leer candidatos",o:sim.cands.filter(x=>x.st<4).length+" activos"},{n:"Buscar tareas vencidas",o:o.length?o.map(x=>first(x.n)+" ("+STG[x.st]+", "+x.d+" d)").join(" · "):"sin vencidas"},{n:"Enviar tareas vencidas",o:o.length?"aviso enviado al consultor":"nada que enviar"}]}
+  }
+  return null;
+}
+$("#p-sim").innerHTML=scn("sim")+'<div id="simmain"></div><div class="sub">Cómo se ejecuta · nodo por nodo</div><div id="simexe"></div>';
+simExe=mkExec($("#simexe"));
+$("#p-sim").addEventListener("input",e=>{if(e.target.id==="ped")sim.pedido=e.target.value});
 $("#p-sim").addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
   const a=b.dataset.act,c=sim.cands.find(x=>x.id===b.dataset.id);
-  if(a==="reset"){simReset();renderSim();return}
-  if(a==="ficha"){log("LLM","ficha extraída del pedido · 5 campos");log("ORQ","búsqueda BUS-0101 creada");sim.ph=1}
-  else if(a==="aprobar"){log("CONSULT","perfil y rúbrica aprobados");sim.ph=2}
+  if(a==="mic"){micToggle();return}
+  if(a==="ej1"||a==="ej2"){sim.pedido=a==="ej1"?EJ1:EJ2;sim.err="";renderSim();return}
+  if(a==="reset"){if(rec){try{rec.stop()}catch(x){}}simReset();renderSim();return}
+  if(a==="kwx"){if(sim.f.kw.length>1){sim.f.kw.splice(+b.dataset.i,1);renderSim()}return}
+  let trace=true;
+  if(a==="ficha"){
+    if(sim.pedido.trim().length<15){sim.err="Escribí o dictá el pedido (o usá un ejemplo) antes de seguir.";renderSim();return}
+    if(rec){try{rec.stop()}catch(x){}}
+    sim.f=parsePedido(sim.pedido);sim.err="";
+    log("LLM","ficha extraída del pedido");log("ORQ","búsqueda BUS-0101 creada");sim.ph=1;
+  }
+  else if(a==="aprobar"){sim.cands=buildCands(sim.f);log("CONSULT","perfil y rúbrica aprobados");sim.ph=2}
   else if(a==="pubauto"){sim.ch.c=1;log("ORQ","publicado en Computrabajo, Elempleo y Magneto")}
   else if(a==="publi"){sim.ch.l=1;log("CONSULT","LinkedIn publicado · enlace registrado")}
   else if(a==="llegan"){sim.day=3;log("ORQ","6 registros recibidos de 5 vías");sim.ph=3}
-  else if(a==="proc"){sim.proc=1;log("ORQ","79.456.123 y 79456123 → mismo documento · unificados");log("ORQ","A12-345 · documento con letras · descartado con motivo");log("ORQ","puntajes: 100 / 90 / 80 / 65")}
+  else if(a==="proc"){sim.proc=1;log("ORQ","79.456.123 y 79456123 → mismo documento · unificados");log("ORQ","A12-345 · documento con letras · descartado con motivo");log("ORQ","puntajes: "+sim.cands.filter(x=>x.sc).map(x=>x.sc).join(" / "))}
   else if(a==="tablero"){log("ORQ","resumen enviado al consultor · 4 candidatos para revisar");sim.ph=4}
   else if(a==="adv"){
     c.st++;c.d=0;
-    if(c.st===1){setMail("pre",c);log("CONSULT",c.n+" · Postulado → Preseleccionado · aviso enviado")}
-    else if(c.st===2){setMail("ent",c);log("CONSULT",c.n+" · Preseleccionado → Entrevista · aviso enviado")}
-    else if(c.st===3){setMail("ter",c);log("ORQ",c.n+" entra a la terna · informe actualizado")}
+    if(c.st===1){sim.mail=mailFor("pre",c);log("CONSULT",c.n+" · Postulado → Preseleccionado · aviso enviado")}
+    else if(c.st===2){sim.mail=mailFor("ent",c);log("CONSULT",c.n+" · Preseleccionado → Entrevista · aviso enviado")}
+    else if(c.st===3){sim.mail=mailFor("ter",c);log("ORQ",c.n+" entra a la terna · informe actualizado")}
   }
-  else if(a==="des"){c.st=5;c.d=0;setMail("des",c);log("CONSULT",c.n+" descartado/a · respuesta cortés preparada")}
-  else if(a==="hire"){c.st=4;sim.hired=c.id;setMail("con",c);log("CLIENTE","elige a "+c.n);log("ORQ","búsqueda BUS-0101 cerrada · avisos retirados")}
+  else if(a==="des"){c.st=5;c.d=0;sim.mail=mailFor("des",c);log("CONSULT",c.n+" descartado/a · respuesta cortés preparada")}
+  else if(a==="hire"){c.st=4;sim.hired=c.id;sim.mail=mailFor("con",c);log("CLIENTE","elige a "+c.n);log("ORQ","búsqueda BUS-0101 cerrada · avisos retirados")}
   else if(a==="dias"){
     sim.day+=3;sim.cands.forEach(x=>{if(x.st<4)x.d+=3});
     const o=sim.cands.filter(overdue);
     log("ORQ","vigilancia 08:00 · "+(o.length?o.length+" tarea(s) vencida(s): "+o.map(x=>x.n+" ("+STG[x.st]+")").join(", "):"sin vencidas"));
-  }
+  } else trace=false;
   renderSim();
+  if(trace){const n=nodesFor(a,c);if(n)simExe.run(n)}
 });
 simReset();renderSim();
 
 /* ================= CANDIDATO ÚNICO ================= */
 (function(){
   const p=$("#p-dedup");
-  let rows=[],seen={};
-  p.innerHTML='<div class="kicker">§ Candidato único</div><h2 class="stitle">Probá un documento</h2><p class="sdesc">Escribí una cédula tal como la escribiría una persona, elegí el origen y registrala. El orquestador la normaliza, la controla (numérica, de 6 a 10 cifras) y detecta si ya está en la base.</p><div class="grid3"><div><label class="lbl" for="dn">Nombre</label><input type="text" id="dn" value="Andrés Felipe Cardona Ruiz"></div><div><label class="lbl" for="dd">Documento</label><input type="text" id="dd" value="79.456.123"></div><div><label class="lbl" for="do">Origen</label><select id="do"><option>Computrabajo</option><option>LinkedIn</option><option>Elempleo</option><option>Magneto</option><option>Contacto directo</option></select></div></div><div class="btnrow" style="margin-top:14px"><button class="btn pri" id="dadd">Registrar</button><button class="btn sm" id="dx1">Ejemplo: con puntos</button><button class="btn sm" id="dx2">Ejemplo: con letras</button><button class="btn sm" id="dx3">Ejemplo: muy corto</button><button class="btn sm" id="drst">Vaciar base</button></div><div id="dres"></div><div class="sub">Base única</div><div class="tw"><table><thead><tr><th>Candidato/a</th><th>Documento normalizado</th><th>Postulaciones</th><th>Origen</th></tr></thead><tbody id="dbody"><tr><td colspan="4" style="color:var(--ink3)">Vacía.</td></tr></tbody></table></div>';
+  let seen={};
+  p.innerHTML=scn("dedup")+'<div class="kicker">§ Candidato único</div><h2 class="stitle">Probá un documento</h2><p class="sdesc">Escribí una cédula tal como la escribiría una persona, elegí el origen y registrala. El orquestador la normaliza, la controla (numérica, de 6 a 10 cifras) y detecta si ya está en la base.</p><div class="grid3"><div><label class="lbl" for="dn">Nombre</label><input type="text" id="dn" value="Andrés Felipe Cardona Ruiz"></div><div><label class="lbl" for="dd">Documento</label><input type="text" id="dd" value="79.456.123"></div><div><label class="lbl" for="do">Origen</label><select id="do"><option>Computrabajo</option><option>LinkedIn</option><option>Elempleo</option><option>Magneto</option><option>Contacto directo</option></select></div></div><div class="btnrow" style="margin-top:14px"><button class="btn pri" id="dadd">Registrar</button><button class="btn sm" id="dx1">Ejemplo: con puntos</button><button class="btn sm" id="dx2">Ejemplo: con letras</button><button class="btn sm" id="dx3">Ejemplo: muy corto</button><button class="btn sm" id="drst">Vaciar base</button></div><div id="dres"></div><div class="sub">Base única</div><div class="tw"><table><thead><tr><th>Candidato/a</th><th>Documento normalizado</th><th>Postulaciones</th><th>Origen</th></tr></thead><tbody id="dbody"><tr><td colspan="4" style="color:var(--ink3)">Vacía.</td></tr></tbody></table></div><div class="sub">Cómo se ejecuta · nodo por nodo</div><div id="dexe"></div>';
+  const ex=mkExec($("#dexe"));
   const norm=s=>s.replace(/[.\s\-]/g,"");
   function draw(){
     const k=Object.keys(seen);
-    $("#dbody").innerHTML=k.length?k.map(d=>'<tr><td>'+seen[d].n+'</td><td>'+d+'</td><td>'+seen[d].o.length+'</td><td>'+seen[d].o.join(" · ")+'</td></tr>').join(""):'<tr><td colspan="4" style="color:var(--ink3)">Vacía.</td></tr>';
+    $("#dbody").innerHTML=k.length?k.map(d=>'<tr><td>'+esc(seen[d].n)+'</td><td>'+d+'</td><td>'+seen[d].o.length+'</td><td>'+seen[d].o.join(" · ")+'</td></tr>').join(""):'<tr><td colspan="4" style="color:var(--ink3)">Vacía.</td></tr>';
   }
   function add(){
     const n=$("#dn").value.trim()||"(sin nombre)",raw=$("#dd").value,o=$("#do").value,d=norm(raw);
-    let m;
-    if(!/^[0-9]+$/.test(d)){m='<span class="chip wr">Contiene letras u otros signos</span> <b>'+raw+'</b> → no es una cédula válida. Se descarta con motivo y se avisa al consultor.'}
-    else if(d.length<6||d.length>10){m='<span class="chip wr">Largo '+d.length+'</span> la cédula tiene entre 6 y 10 cifras. Se descarta con motivo y se avisa.'}
-    else if(seen[d]){seen[d].o.push(o);m='<span class="chip ok">Mismo documento</span> <b>'+raw+'</b> → '+d+'. Ya existía: se suma la postulación ('+o+') al mismo candidato.'}
-    else{seen[d]={n:n,o:[o]};m='<span class="chip ok">Nuevo candidato</span> <b>'+raw+'</b> → '+d+' válido. Registrado desde '+o+'.'}
+    let m,res,dec;
+    const letters=!/^[0-9]+$/.test(d),len=d.length<6||d.length>10;
+    if(letters){m='<span class="chip wr">Contiene letras u otros signos</span> <b>'+esc(raw)+'</b> → no es una cédula válida. Se descarta con motivo y se avisa al consultor.';res="no válido: contiene letras";dec="descartado con motivo"}
+    else if(len){m='<span class="chip wr">Largo '+d.length+'</span> la cédula tiene entre 6 y 10 cifras. Se descarta con motivo y se avisa.';res="no válido: largo "+d.length;dec="descartado con motivo"}
+    else if(seen[d]){seen[d].o.push(o);m='<span class="chip ok">Mismo documento</span> <b>'+esc(raw)+'</b> → '+d+'. Ya existía: se suma la postulación ('+o+') al mismo candidato.';res="válido: "+d.length+" cifras";dec="mismo documento → se suma la postulación a "+esc(seen[d].n)}
+    else{seen[d]={n:n,o:[o]};m='<span class="chip ok">Nuevo candidato</span> <b>'+esc(raw)+'</b> → '+d+' válido. Registrado desde '+o+'.';res="válido: "+d.length+" cifras";dec="no existe → candidato nuevo"}
     $("#dres").innerHTML='<div class="res">'+m+'</div>';draw();
+    ex.run([
+     {n:"Postulacion recibida (webhook)",o:"POST · origen "+o+" · documento «"+esc(raw)+"»"},
+     {n:"Validar, deduplicar y puntuar · normalizar",o:esc(raw)+" → "+esc(d)},
+     {n:"Validar, deduplicar y puntuar · validar",o:res},
+     {n:"Leer candidatos ya registrados",o:Object.keys(seen).length+" en la base"},
+     {n:"Validar, deduplicar y puntuar · duplicados",o:dec},
+     {n:"Guardar candidatos en la tabla",o:(letters||len)?"no se guarda · aviso al consultor":"guardado"}
+    ]);
   }
   $("#dadd").onclick=add;
   $("#dx1").onclick=()=>{$("#dd").value="79456123"};
@@ -765,25 +930,35 @@ simReset();renderSim();
   };
   const KW=[["ventas",/ventas/ig],["gestión comercial",/gesti[oó]n comercial/ig],["equipos",/equipos/ig],["retail",/retail/ig],["metas",/metas/ig]];
   const TOPE=9000000;
-  const money=n=>"$"+n.toLocaleString("es-CO");
-  p.innerHTML='<div class="kicker">§ Puntaje contra rúbrica</div><h2 class="stitle">Movelo y mirá cómo se reordena</h2><p class="sdesc">Elegí un candidato o editá los datos. La rúbrica es la de la búsqueda (aprobada por el consultor). El puntaje ordena la revisión; no decide.</p><div class="btnrow" id="spre"></div><div class="grid2"><div><label class="lbl" for="scv">CV (texto)</label><input type="text" id="scv"><div class="sub">Palabras clave</div><div id="shl" class="note" style="min-height:48px"></div><label class="lbl" for="sy" style="margin-top:12px">Años de experiencia: <b id="syv"></b></label><input type="range" id="sy" min="0" max="15" step="1"><label class="lbl" for="sc" style="margin-top:12px">Ciudad</label><select id="sc"><option value="Bogota">Bogotá</option><option value="Medellin">Medellín</option><option value="Cali">Cali</option></select><label class="lbl" for="ss" style="margin-top:12px">Aspiración salarial: <b id="ssv"></b> (tope '+"$9.000.000"+')</label><input type="range" id="ss" min="4000000" max="13000000" step="500000"></div><div><div class="cd"><div class="ch"><span>Desglose</span><span>Umbral 70</span></div><div class="cb" id="sbr"></div></div><div class="res"><div class="big" id="stot"></div><div class="bar" style="margin-top:10px"><i id="sbar" style="width:0"></i><span class="thr" style="left:70%"></span></div><p class="note" id="sdec" style="margin-top:10px"></p></div></div></div>';
+  p.innerHTML=scn("score")+'<div class="kicker">§ Puntaje contra rúbrica</div><h2 class="stitle">Movelo y mirá cómo se reordena</h2><p class="sdesc">Elegí un candidato o editá los datos. La rúbrica es la de la búsqueda (aprobada por el consultor). El puntaje ordena la revisión; no decide. Abajo ves cómo se calcula, paso por paso, cada vez que cambiás algo.</p><div class="btnrow" id="spre"></div><div class="grid2"><div><label class="lbl" for="scv">CV (texto)</label><input type="text" id="scv"><div class="sub">Palabras clave</div><div id="shl" class="note" style="min-height:48px"></div><label class="lbl" for="sy" style="margin-top:12px">Años de experiencia: <b id="syv"></b></label><input type="range" id="sy" min="0" max="15" step="1"><label class="lbl" for="sc" style="margin-top:12px">Ciudad</label><select id="sc"><option value="Bogota">Bogotá</option><option value="Medellin">Medellín</option><option value="Cali">Cali</option></select><label class="lbl" for="ss" style="margin-top:12px">Aspiración salarial: <b id="ssv"></b> (tope $9.000.000)</label><input type="range" id="ss" min="4000000" max="13000000" step="500000"></div><div><div class="cd"><div class="ch"><span>Desglose</span><span>Umbral 70</span></div><div class="cb" id="sbr"></div></div><div class="res"><div class="big" id="stot"></div><div class="bar" style="margin-top:10px"><i id="sbar" style="width:0"></i><span class="thr" style="left:70%"></span></div><p class="note" id="sdec" style="margin-top:10px"></p></div></div></div><div class="sub">Cómo se ejecuta · nodo por nodo</div><div id="sexe"></div>';
+  const ex=mkExec($("#sexe"));
   const pre=$("#spre");
   Object.keys(PRE).forEach(k=>{const b=document.createElement("button");b.className="btn sm";b.textContent=PRE[k].n;b.onclick=()=>load(k);pre.appendChild(b)});
+  let last=null;
+  const run=debounce(()=>{if(last)ex.run(last)},350);
   function load(k){const o=PRE[k];$("#scv").value=o.cv;$("#sy").value=o.y;$("#sc").value=o.c;$("#ss").value=o.s;calc()}
   function calc(){
     const cv=$("#scv").value,y=+$("#sy").value,c=$("#sc").value,s=+$("#ss").value;
-    let hit=0,html=cv;
-    KW.forEach(k=>{if(new RegExp(k[1].source,"i").test(cv))hit++});
-    html=cv.replace(/[<>&]/g,"");
+    const found=KW.filter(k=>new RegExp(k[1].source,"i").test(cv)),hit=found.length;
+    let html=cv.replace(/[<>&]/g,"");
     KW.forEach(k=>{html=html.replace(new RegExp(k[1].source,"ig"),m=>'<span class="vr">'+m+'</span>')});
-    $("#shl").innerHTML=(html||"(vacío)")+'<br><br>Encontradas: <b>'+hit+' de 5</b> ('+KW.filter(k=>new RegExp(k[1].source,"i").test(cv)).map(k=>k[0]).join(", ")+')';
+    $("#shl").innerHTML=(html||"(vacío)")+'<br><br>Encontradas: <b>'+hit+' de 5</b> ('+found.map(k=>k[0]).join(", ")+')';
     const kp=Math.min(40,hit*10),yp=y>=5?25:y>=2?15:y>=1?8:0,cp=c==="Bogota"?15:0,sp=s<=TOPE?20:s<=TOPE*1.2?10:0;
     const tot=kp+yp+cp+sp;
-    $("#syv").textContent=y+" años";$("#ssv").textContent=money(s);
+    $("#syv").textContent=y+" años";$("#ssv").textContent="$"+s.toLocaleString("es-CO");
     $("#sbr").innerHTML=[["Palabras clave ("+hit+"×10, máx. 40)",kp,40],["Experiencia",yp,25],["Ciudad",cp,15],["Aspiración salarial",sp,20]].map(r=>'<div class="row"><span>'+r[0]+'</span><span class="chip">'+r[1]+' / '+r[2]+'</span></div>').join("");
     $("#stot").textContent=tot+" / 100";
     const bar=$("#sbar");bar.style.width=tot+"%";bar.className=tot>=70?"hi":"";
     $("#sdec").innerHTML=tot>=70?'<span class="chip ok">Sobre el umbral</span> Se propone al consultor para preselección. Decide la persona.':'<span class="chip wr">Bajo el umbral</span> Queda en revisión manual; no se descarta ni se responde sin que el consultor lo decida.';
+    last=[
+     {n:"Configuracion",o:"tope $9.000.000 · Bogotá · 5 criterios · umbral 70"},
+     {n:"Lectura de CV",p:1,o:hit+" de 5 palabras clave: "+(found.map(k=>k[0]).join(", ")||"ninguna")},
+     {n:"Puntaje · palabras clave",o:hit+" × 10 (máx. 40) = "+kp},
+     {n:"Puntaje · experiencia",o:y+" años → "+yp+" / 25"},
+     {n:"Puntaje · ciudad y salario",o:"ciudad "+cp+" / 15 · salario "+sp+" / 20"},
+     {n:"Total",o:tot+" / 100 → "+(tot>=70?"propone preselección":"revisión manual")}
+    ];
+    run();
   }
   ["scv","sy","sc","ss"].forEach(i=>$("#"+i).addEventListener("input",calc));
   load("l");
@@ -792,13 +967,23 @@ simReset();renderSim();
 /* ================= EL NÚMERO ================= */
 (function(){
   const p=$("#p-num");
-  p.innerHTML='<div class="kicker">§ El número</div><h2 class="stitle">¿Cuántas horas se recuperan?</h2><p class="sdesc">Poné los números reales de Esfera Latam y el cálculo se hace en vivo. Los valores iniciales son supuestos para conversar, no mediciones: en Fase 0 se miden con el equipo.</p><div class="grid2"><div><label class="lbl" for="n1">Búsquedas activas por mes: <b id="v1"></b></label><input type="range" id="n1" min="1" max="30" value="8"><label class="lbl" for="n2" style="margin-top:12px">Postulaciones por búsqueda: <b id="v2"></b></label><input type="range" id="n2" min="20" max="400" step="10" value="120"><label class="lbl" for="n3" style="margin-top:12px">Minutos manuales por postulación (copiar, revisar, ordenar, avisar): <b id="v3"></b></label><input type="range" id="n3" min="2" max="20" value="6"><label class="lbl" for="n4" style="margin-top:12px">% de ese trabajo que se automatiza: <b id="v4"></b></label><input type="range" id="n4" min="20" max="90" step="5" value="60"><label class="lbl" for="n5" style="margin-top:12px">Costo de la hora del equipo (COP): <b id="v5"></b></label><input type="range" id="n5" min="10000" max="80000" step="5000" value="30000"></div><div><div class="res"><div class="lbl">Horas recuperadas por mes</div><div class="big" id="o1"></div></div><div class="res"><div class="lbl">Horas por año</div><div class="big" id="o2"></div></div><div class="res"><div class="lbl">Valor de esas horas por año (COP)</div><div class="big" id="o3"></div></div><p class="note" style="margin-top:12px">Son horas que el equipo dedica hoy a trabajo repetitivo y que pasan a la revisión y a la relación con candidatos y clientes. No se descuenta el costo del proyecto ni se estima ingreso nuevo.</p></div></div>';
+  p.innerHTML=scn("num")+'<div class="kicker">§ El número</div><h2 class="stitle">¿Cuántas horas se recuperan?</h2><p class="sdesc">Poné los números reales de Esfera Latam y el cálculo se hace en vivo. Los valores iniciales son supuestos para conversar, no mediciones: en Fase 0 se miden con el equipo.</p><div class="grid2"><div><label class="lbl" for="n1">Búsquedas activas por mes: <b id="v1"></b></label><input type="range" id="n1" min="1" max="30" value="8"><label class="lbl" for="n2" style="margin-top:12px">Postulaciones por búsqueda: <b id="v2"></b></label><input type="range" id="n2" min="20" max="400" step="10" value="120"><label class="lbl" for="n3" style="margin-top:12px">Minutos manuales por postulación (copiar, revisar, ordenar, avisar): <b id="v3"></b></label><input type="range" id="n3" min="2" max="20" value="6"><label class="lbl" for="n4" style="margin-top:12px">% de ese trabajo que se automatiza: <b id="v4"></b></label><input type="range" id="n4" min="20" max="90" step="5" value="60"><label class="lbl" for="n5" style="margin-top:12px">Costo de la hora del equipo (COP): <b id="v5"></b></label><input type="range" id="n5" min="10000" max="80000" step="5000" value="30000"></div><div><div class="res"><div class="lbl">Horas recuperadas por mes</div><div class="big" id="o1"></div></div><div class="res"><div class="lbl">Horas por año</div><div class="big" id="o2"></div></div><div class="res"><div class="lbl">Valor de esas horas por año (COP)</div><div class="big" id="o3"></div></div><p class="note" style="margin-top:12px">Son horas que el equipo dedica hoy a trabajo repetitivo y que pasan a la revisión y a la relación con candidatos y clientes. No se descuenta el costo del proyecto ni se estima ingreso nuevo.</p></div></div><div class="sub">Cómo se calcula · paso por paso</div><div id="nexe"></div>';
+  const ex=mkExec($("#nexe"));
   const f=n=>Math.round(n).toLocaleString("es-CO");
+  const run=debounce(n=>ex.run(n),350);
   function calc(){
     const a=+$("#n1").value,b=+$("#n2").value,c=+$("#n3").value,d=+$("#n4").value,e=+$("#n5").value;
     $("#v1").textContent=a;$("#v2").textContent=b;$("#v3").textContent=c+" min";$("#v4").textContent=d+"%";$("#v5").textContent="$"+f(e);
-    const m=a*b*c*(d/100)/60;
+    const post=a*b,man=post*c/60,m=man*(d/100);
     $("#o1").textContent=f(m)+" h";$("#o2").textContent=f(m*12)+" h";$("#o3").textContent="$"+f(m*12*e);
+    run([
+     {n:"Parámetros",p:1,o:a+" búsquedas · "+b+" postulaciones · "+c+" min · "+d+"% · $"+f(e)+"/h"},
+     {n:"Postulaciones por mes",p:1,o:a+" × "+b+" = "+f(post)},
+     {n:"Horas manuales hoy",p:1,o:f(post)+" × "+c+" min ÷ 60 = "+f(man)+" h/mes"},
+     {n:"Parte que se automatiza",p:1,o:f(man)+" h × "+d+"% = "+f(m)+" h/mes"},
+     {n:"Por año",p:1,o:f(m)+" × 12 = "+f(m*12)+" h"},
+     {n:"Valor",p:1,o:f(m*12)+" h × $"+f(e)+" = $"+f(m*12*e)}
+    ]);
   }
   ["n1","n2","n3","n4","n5"].forEach(i=>$("#"+i).addEventListener("input",calc));
   calc();
@@ -813,16 +998,28 @@ simReset();renderSim();
    ["LLM",[["Ficha de búsqueda","Lee el pedido y completa cargo, ciudad, experiencia, tope y criterios."],["Perfil y rúbrica","Redacta el perfil y propone criterios con su peso. Lo aprueba una persona."],["Lectura de CV","Marca palabras clave y años de experiencia para sostener el puntaje con motivos."]]],
    ["Salidas",[["Base única","Un registro por persona con todas sus postulaciones y su historial."],["Correos","Avisos al consultor y a candidatos, con botones de decisión."],["Terna al cliente","Informe con los candidatos finalistas."],["Tablero","Embudo, días por etapa y tareas vencidas."]]]
   ];
-  let h='<div class="kicker">§ Arquitectura</div><h2 class="stitle">Qué piezas hay y qué hace cada una</h2><p class="sdesc">Tocá un bloque para ver su detalle. Sin nombres de herramientas: lo que importa es el rol de cada pieza.</p><div class="ngrid">';
+  let h=scn("arq")+'<div class="kicker">§ Arquitectura</div><h2 class="stitle">Qué piezas hay y qué hace cada una</h2><p class="sdesc">Tocá un bloque para ver su detalle, o ejecutá una postulación y mirá cómo se encienden las piezas en orden.</p><div class="btnrow"><button class="btn pri" id="arun">▶ Ejecutar una postulación de punta a punta</button></div><div class="ngrid">';
   COL.forEach((c,ci)=>{h+='<div class="ncol"><div class="nh">'+c[0]+'</div>'+c[1].map((n,ni)=>'<button class="node" data-c="'+ci+'" data-n="'+ni+'"><b>'+n[0]+'</b></button>').join("")+'</div>'});
-  h+='</div><div class="res" id="adet"><span class="note">Elegí un bloque.</span></div><div class="sub">Reglas de diseño</div><ul class="cl"><li class="ck"><span class="bx">✓</span><span>El LLM ordena y propone; la persona decide cada avance y cada descarte.</span></li><li class="ck"><span class="bx">✓</span><span>Cada canal entra por la vía que permite, sin atajos que pongan en riesgo las cuentas.</span></li><li class="ck"><span class="bx">✓</span><span>Datos personales de candidatos solo en la base única, con acceso del equipo.</span></li><li class="ck"><span class="bx">✓</span><span>Todo evento queda registrado: se puede auditar por qué un candidato avanzó o no.</span></li></ul>';
+  h+='</div><div class="res" id="adet"><span class="note">Elegí un bloque.</span></div><div class="sub">Cómo se ejecuta · nodo por nodo</div><div id="aexe"></div><div class="sub">Reglas de diseño</div><ul class="cl"><li class="ck"><span class="bx">✓</span><span>El LLM ordena y propone; la persona decide cada avance y cada descarte.</span></li><li class="ck"><span class="bx">✓</span><span>Cada canal entra por la vía que permite, sin atajos que pongan en riesgo las cuentas.</span></li><li class="ck"><span class="bx">✓</span><span>Datos personales de candidatos solo en la base única, con acceso del equipo.</span></li><li class="ck"><span class="bx">✓</span><span>Todo evento queda registrado: se puede auditar por qué un candidato avanzó o no.</span></li></ul>';
   p.innerHTML=h;
+  const ex=mkExec($("#aexe"));
+  function hl(c,n){p.querySelectorAll(".node").forEach(x=>x.classList.remove("hl"));const b=p.querySelector('.node[data-c="'+c+'"][data-n="'+n+'"]');if(b)b.classList.add("hl")}
   p.addEventListener("click",e=>{
     const b=e.target.closest(".node");if(!b)return;
     p.querySelectorAll(".node").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");
     const n=COL[+b.dataset.c][1][+b.dataset.n];
     $("#adet").innerHTML='<b>'+n[0]+'</b><p class="note" style="margin-top:6px">'+n[1]+'</p>';
   });
+  $("#arun").onclick=()=>ex.run([
+   {n:"Portales de empleo",p:1,o:"llega la postulación de Laura Gómez · Computrabajo",cb:()=>hl(0,0)},
+   {n:"Captura",o:"registro 1 · origen COMPUTRABAJO",cb:()=>hl(1,0)},
+   {n:"Candidato único",o:"1.020.345.678 → 1020345678 · válido · nuevo",cb:()=>hl(1,1)},
+   {n:"Lectura de CV",p:1,o:"5 de 5 palabras clave · 6 años",cb:()=>hl(2,2)},
+   {n:"Puntaje y etapas",o:"puntaje 100 / 100 · propone preselección",cb:()=>hl(1,2)},
+   {n:"Base única",o:"candidato guardado con su origen",cb:()=>hl(3,0)},
+   {n:"Correos",o:"resumen al consultor con botones de decisión",cb:()=>hl(3,1)},
+   {n:"Vigilancia",o:"08:00 · controla días en etapa",cb:()=>hl(1,3)}
+  ],800);
 })();
 
 /* ================= HOJA DE RUTA ================= */
@@ -835,17 +1032,19 @@ simReset();renderSim();
    {n:"Fase 3",t:"Seguimiento y terna",w:[9,11],d:"Botones para avanzar o descartar, avisos a candidatos y armado automático del informe de terna.",a:["Etapas con un click","Correos a candidatos","Informe de terna","Publicación asistida en LinkedIn"]},
    {n:"Fase 4",t:"Cierre y control",w:[12,13],d:"Cierre de búsquedas, retiro de avisos y vigilancia diaria de tareas vencidas.",a:["Cierre con resumen","Retiro de avisos","Vigilancia 08:00","Medición contra la línea de base"]}
   ];
-  let h='<div class="kicker">§ Hoja de ruta</div><h2 class="stitle">13 semanas, con un diagnóstico primero</h2><p class="sdesc">Tocá una fase. Cada una termina con algo que el equipo ya usa. Los plazos se confirman en la Fase 0.</p><div class="gantt">';
+  let h=scn("road")+'<div class="kicker">§ Hoja de ruta</div><h2 class="stitle">13 semanas, con un diagnóstico primero</h2><p class="sdesc">Tocá una fase o reproducí las 13 semanas. Cada fase termina con algo que el equipo ya usa. Los plazos se confirman en la Fase 0.</p><div class="btnrow"><button class="btn pri" id="rrun">▶ Reproducir las 13 semanas</button></div><div class="gantt">';
   for(let i=1;i<=13;i++)h+='<div class="wk">S'+i+'</div>';
   PHS.forEach((f,i)=>{h+='<button class="gb" data-i="'+i+'" aria-selected="'+(i===0)+'" style="grid-column:'+f.w[0]+'/'+(f.w[1]+1)+'"><span class="pn">'+f.n+'</span><b>'+f.t+'</b><span>S'+f.w[0]+'–S'+f.w[1]+'</span></button>'});
-  h+='</div><div class="res" id="rdet"></div><div class="sub">Lo que se muestra hoy y lo que se construye</div><details class="ac" open><summary><span>Hoy, en esta demo</span></summary><div class="db">Una simulación del flujo completo con datos ficticios, y un prototipo del orquestador con la lógica de candidato único, puntaje y vigilancia probado con datos de ejemplo. <b>No hay conexión con portales ni correo reales.</b></div></details><details class="ac"><summary><span>Se construye en el proyecto</span></summary><div class="db">Conexión con los portales de Esfera Latam, ficha y rúbrica con LLM, correos a candidatos y clientes, informe de terna, publicación asistida y vigilancia diaria. El alcance exacto se define después del diagnóstico.</div></details><details class="ac"><summary><span>Cómo arrancamos</span></summary><div class="db">Un piloto acotado: una o dos búsquedas reales, medidas contra la línea de base. Si el alcance parece grande, se achica el alcance.</div></details>';
+  h+='</div><div class="res" id="rdet"></div><div class="sub">Cómo se ejecuta · fase por fase</div><div id="rexe"></div><div class="sub">Lo que se muestra hoy y lo que se construye</div><details class="ac" open><summary><span>Hoy, en esta demo</span></summary><div class="db">Una simulación del flujo completo con datos ficticios, y un prototipo del orquestador con la lógica de candidato único, puntaje y vigilancia probado con datos de ejemplo. <b>No hay conexión con portales ni correo reales.</b></div></details><details class="ac"><summary><span>Se construye en el proyecto</span></summary><div class="db">Conexión con los portales de Esfera Latam, ficha y rúbrica con LLM, correos a candidatos y clientes, informe de terna, publicación asistida y vigilancia diaria. El alcance exacto se define después del diagnóstico.</div></details><details class="ac"><summary><span>Cómo arrancamos</span></summary><div class="db">Un piloto acotado: una o dos búsquedas reales, medidas contra la línea de base. Si el alcance parece grande, se achica el alcance.</div></details>';
   p.innerHTML=h;
+  const ex=mkExec($("#rexe"));
   function show(i){
     const f=PHS[i];
     p.querySelectorAll(".gb").forEach(b=>b.setAttribute("aria-selected",+b.dataset.i===i?"true":"false"));
     $("#rdet").innerHTML='<b>'+f.n+' · '+f.t+'</b><p class="note" style="margin:6px 0 0">'+f.d+'</p><div class="f4">'+f.a.map((x,k)=>'<div><h4>Entregable '+(k+1)+'</h4>'+x+'</div>').join("")+'</div>';
   }
   p.addEventListener("click",e=>{const b=e.target.closest(".gb");if(b)show(+b.dataset.i)});
+  $("#rrun").onclick=()=>ex.run(PHS.map((f,i)=>({n:f.n+" · "+f.t,p:i<1||i>2?0:0,o:"S"+f.w[0]+"–S"+f.w[1]+" · entrega: "+f.a.join(", "),cb:()=>show(i)})),1400);
   show(0);
 })();
 
