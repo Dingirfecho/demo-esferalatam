@@ -3,7 +3,9 @@
 **Abrir `index.html`** (o activar GitHub Pages: Settings → Pages → Branch `main` / root).
 
 - **Recorrido** (1:30 min, animado): pedido → perfil y rúbrica → publicación → captura → candidato único → puntaje → seguimiento y terna → cierre.
-- **Simulador E2E**: el consultor lleva una búsqueda de principio a fin (publicar, procesar postulaciones, preseleccionar, terna, cliente elige, vigilancia por días).
+- **Simulador E2E** (interactivo de verdad): pedido escrito, dictado o subido; ficha y rúbrica editables; aviso editable; **subida de CVs (PDF, DOCX, TXT)** con extracción de nombre, documento, correo, ciudad, años y aspiración; candidato único, puntaje con tu rúbrica, tablero con CV resaltado, correos con 'Abrir en mi correo', descarga de base (CSV) e informe de terna. Todo se lee en el navegador, sin enviar archivos a ningún servidor.
+- **CVs de prueba**: carpeta `cvs-ejemplo/` (6 archivos ficticios). Las librerías para leer PDF y DOCX están en `vendor/`.
+- Para subir PDFs hay que abrir la página por URL (GitHub Pages o un servidor local), no como archivo suelto.
 - Pestañas: Candidato único (validador de cédula), Puntaje (en vivo), El número (horas recuperadas), Arquitectura, Hoja de ruta.
 
 Todo con datos ficticios, sin conexiones reales. URL params: `?tab=sim`, `?s=3` (escena), `?pause=1`.
